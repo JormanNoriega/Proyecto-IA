@@ -20,6 +20,65 @@ def login(client, username):
     assert response.status_code == 200
 
 
+def test_osm_facilities_filter_and_failure(client, monkeypatch):
+    from shapely.geometry import box
+    from app import main
+    login(client, "admin")
+    monkeypatch.setattr(main.geography, "source_verified", lambda: True)
+    monkeypatch.setattr(main.geography, "geometry", lambda kind, code: box(-75, 4, -74, 5))
+    monkeypatch.setattr(main.time, "sleep", lambda seconds: None)
+
+    class Response:
+        def raise_for_status(self):
+            pass
+        def json(self):
+            return {"elements": [
+                {"type": "node", "id": 1, "lat": 4.5, "lon": -74.5,
+                 "tags": {"amenity": "hospital", "name": "Hospital"}},
+                {"type": "node", "id": 2, "lat": 6, "lon": -74.5},
+            ]}
+    monkeypatch.setattr(main.httpx, "post", lambda *a, **k: Response())
+    result = client.get("/api/v1/geography/departments/20/health-facilities")
+    assert result.status_code == 200
+    assert [item["name"] for item in result.json()["items"]] == ["Hospital"]
+    assert client.get("/api/v1/geography/departments/xx/health-facilities").status_code == 422
+    calls = []
+    def fallback(url, **kwargs):
+        calls.append(url)
+        if len(calls) == 1:
+            raise main.httpx.ConnectError("offline")
+        return Response()
+    monkeypatch.setattr(main.httpx, "post", fallback)
+    assert client.get("/api/v1/geography/departments/20/health-facilities").status_code == 200
+    assert len(calls) == 2
+
+    def fail(*args, **kwargs):
+        raise main.httpx.ConnectError("offline")
+    monkeypatch.setattr(main.httpx, "post", fail)
+    cached = client.get("/api/v1/geography/departments/20/health-facilities")
+    assert cached.status_code == 200
+    assert cached.json()["cached"] is True
+    assert cached.json()["fetched_at"]
+    assert cached.json()["items"][0]["name"] == "Hospital"
+    with main.db() as con:
+        con.execute("DELETE FROM health_facility_cache")
+    assert client.get("/api/v1/geography/departments/20/health-facilities").status_code == 503
+
+
+def test_locate_municipality_requires_unique_geometry(client, monkeypatch):
+    from shapely.geometry import box
+    from app import main
+    login(client, "admin")
+    monkeypatch.setattr(main.geography, "source_verified", lambda: True)
+    monkeypatch.setattr(main.geography, "geometry", lambda kind, code: box(-75, 4, -74, 5) if code == "20001" else box(-72, 1, -71, 2))
+    result = client.get("/api/v1/geography/departments/20/locate-municipality?latitude=4.5&longitude=-74.5")
+    assert result.status_code == 200
+    assert result.json()["municipality"]["code"] == "20001"
+    assert client.get("/api/v1/geography/departments/20/locate-municipality?latitude=0&longitude=0").json()["municipality"] is None
+    monkeypatch.setattr(main.geography, "geometry", lambda kind, code: box(-75, 4, -74, 5))
+    assert client.get("/api/v1/geography/departments/20/locate-municipality?latitude=4.5&longitude=-74.5").json()["municipality"] is None
+
+
 def test_access_and_permissions(client):
     assert client.get("/api/v1/statistics").status_code == 401
     login(client, "operador")
