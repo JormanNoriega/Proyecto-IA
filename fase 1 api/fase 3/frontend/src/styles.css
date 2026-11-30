@@ -40,3 +40,14 @@
 .data-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:16px 0}.data-actions a{color:#245f50;font-weight:700}.data-fields{margin:18px 0}.data-fields summary{cursor:pointer;font-weight:700;color:#245f50}.data-fields .form-grid{margin-top:14px}.data-preview{margin-top:20px}.data-preview>p{margin:8px 0 16px;color:#526c63;font-size:13px}
 .record-actions{display:flex;flex-wrap:wrap;gap:6px}.record-actions .primary{padding:6px 10px;white-space:nowrap}
 .leaflet-interactive:focus:not(:focus-visible){outline:none}
+.territorial-year{display:flex;flex-direction:column;gap:7px;max-width:240px;margin:18px 0;color:#49665b;font-size:12px;font-weight:700}
+.territorial-year select{width:100%}
+.territorial-indicators{min-width:260px;max-width:620px}
+.territorial-indicators summary{cursor:pointer;color:#235b4b;font-weight:700}
+.territorial-indicators .footnote{margin:12px 0}
+.territorial-indicators dl{display:grid;grid-template-columns:repeat(2,minmax(145px,1fr));gap:8px;margin:12px 0}
+.territorial-indicators dl>div{padding:10px 12px;border:1px solid #e2ece4;border-radius:8px;background:#f7faf7}
+.territorial-indicators dt{color:#526d61;font-size:11px;line-height:1.4}
+.territorial-indicators dt small{display:block;color:#789083;margin-top:3px;font-size:10px}
+.territorial-indicators dd{margin:5px 0 0;color:#193d3a;font-size:13px;font-weight:700;overflow-wrap:anywhere}
+@media(max-width:720px){.territorial-indicators{min-width:230px}.territorial-indicators dl{grid-template-columns:1fr}}

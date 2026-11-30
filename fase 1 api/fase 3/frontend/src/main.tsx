@@ -131,24 +131,43 @@ function MapView({items, allItems, selected, onSelect, plan, department, bases, 
 }
 
 function TerritorialRecords({department}:{department:string}) {
-  const [year,setYear]=useState(new Date().getFullYear());
+  const [year,setYear]=useState("");
+  const [years,setYears]=useState<number[]>([]);
+  const [yearStatus,setYearStatus]=useState("");
+  const [dictionary,setDictionary]=useState<Record<string,{descripcion:string;unidad:string}>>({});
   const [records,setRecords]=useState<OperationalRecord[]>([]);
   const [status,setStatus]=useState("");
   useEffect(()=>{
     let active=true;
+    request("/data/schema").then(data=>{if(active)setDictionary(Object.fromEntries(data.dictionary.map((entry:{campo:string;descripcion:string;unidad:string})=>[entry.campo,entry]))) }).catch(()=>{});
+    return ()=>{active=false};
+  },[]);
+  useEffect(()=>{
+    let active=true;
+    setYear("");setYears([]);setRecords([]);setStatus("");setYearStatus("Cargando años disponibles…");
+    request(`/data/territorial-years?department=${encodeURIComponent(department)}`)
+      .then(data=>{if(active){setYears(data.years);setYearStatus(data.years.length?"":"No hay registros operativos para este departamento.")}})
+      .catch((e:Error)=>{if(active)setYearStatus(e.message)});
+    return ()=>{active=false};
+  },[department]);
+  useEffect(()=>{
+    let active=true;
     setRecords([]);
-    if(!Number.isInteger(year)||year<1900||year>2100){setStatus("Indica un año entre 1900 y 2100.");return}
+    if(!year){setStatus("");return}
     setStatus("Cargando registros operativos…");
-    request(`/data/territorial-records?department=${encodeURIComponent(department)}&year=${year}`)
+    request(`/data/territorial-records?department=${encodeURIComponent(department)}&year=${encodeURIComponent(year)}`)
       .then(data=>{if(active){setRecords(data);setStatus("")}})
       .catch((e:Error)=>{if(active)setStatus(e.message)});
     return ()=>{active=false};
   },[department,year]);
   return <section className="panel data-preview">
     <h2>Registros operativos declarados</h2>
-    <p>Consulta separada para {departmentName(department)}. No son predicciones ni candidatos para jornadas; la fuente y fecha corresponden al registro completo, no a cada indicador.</p>
-    <label>Año de consulta operativa <input type="number" min="1900" max="2100" value={Number.isNaN(year)?"":year} onChange={e=>setYear(e.target.value?Number(e.target.value):NaN)}/></label>
-    {status?<p role="status">{status}</p>:records.length?<div className="table-wrap"><table><thead><tr><th>Municipio · año</th><th>Fuente declarada</th><th>Datos registrados</th></tr></thead><tbody>{records.map(r=><tr key={r.id}><td><strong>{r.data.nom_mpio}</strong><small>{r.code} · {r.year}</small></td><td>{r.source}<small>Referencia: {r.reference_date} · Creado por {r.created_by}</small></td><td><details><summary>Consultar indicadores</summary><dl>{Object.entries(r.data).filter(([key])=>!["cod_mpio","cod_dpto","nom_mpio","a_o","fuente","fecha_referencia"].includes(key)).map(([key,value])=><div key={key}><dt>{key}</dt><dd>{value==null?"Sin dato":String(value)}</dd></div>)}</dl></details></td></tr>)}</tbody></table></div>:<p className="empty">No hay registros operativos para este departamento y año.</p>}
+    <p>Esta sección permite consultar los datos municipales registrados o importados a la aplicación para {departmentName(department)}. Al seleccionar un año, verás los municipios con información disponible, su fuente y fecha de referencia. Puedes desplegar cada municipio para revisar sus indicadores.</p>
+    <p>Estos registros son independientes de los datos históricos del modelo. Consultarlos aquí no entrena la inteligencia artificial ni genera una predicción.</p>
+    <label className="territorial-year">Año de consulta operativa<select value={year} onChange={e=>setYear(e.target.value)}><option value="">Selecciona un año</option>{years.map(y=><option key={y} value={y}>{y}</option>)}</select></label>
+    {yearStatus&&<p className="footnote" role="status">{yearStatus}</p>}
+    {!year&&!yearStatus&&<p className="footnote">Selecciona un año para consultar los registros disponibles en este departamento.</p>}
+    {year&&(status?<p role="status">{status}</p>:records.length?<div className="table-wrap"><table><thead><tr><th>Municipio · año</th><th>Fuente declarada</th><th>Datos registrados</th></tr></thead><tbody>{records.map(r=><tr key={r.id}><td><strong>{r.data.nom_mpio}</strong><small>{r.code} · {r.year}</small></td><td>{r.source}<small>Referencia: {r.reference_date} · Creado por {r.created_by}</small></td><td><details className="territorial-indicators"><summary>Consultar indicadores</summary><p className="footnote">La fuente y fecha corresponden al registro completo, no a cada indicador.</p><dl>{Object.entries(r.data).filter(([key])=>!["cod_mpio","cod_dpto","nom_mpio","a_o","fuente","fecha_referencia"].includes(key)).map(([key,value])=><div key={key}><dt>{dictionary[key]?.descripcion??key}{dictionary[key]?.unidad&&<small>{dictionary[key].unidad}</small>}</dt><dd>{value==null?"Sin dato":typeof value==="number"?num(value):String(value)}</dd></div>)}</dl></details></td></tr>)}</tbody></table></div>:<p className="empty">No hay registros operativos para este departamento y año.</p>)}
   </section>;
 }
 

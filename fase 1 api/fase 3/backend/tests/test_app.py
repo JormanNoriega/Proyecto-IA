@@ -141,9 +141,13 @@ def test_territorial_operational_records_are_filtered_and_admin_only(client):
     assert client.get("/api/v1/data/territorial-records?department=20&year=2027").json() == []
     assert client.get("/api/v1/data/territorial-records?department=05&year=2026").json() == []
     assert client.get("/api/v1/data/territorial-records?department=2&year=2026").status_code == 422
+    assert client.get("/api/v1/data/territorial-years?department=20").json() == {"years": [2026]}
+    assert client.get("/api/v1/data/territorial-years?department=05").json() == {"years": []}
+    assert client.get("/api/v1/data/territorial-years?department=2").status_code == 422
     client.post("/api/v1/auth/logout")
     login(client, "operador")
     assert client.get("/api/v1/data/territorial-records?department=20&year=2026").status_code == 403
+    assert client.get("/api/v1/data/territorial-years?department=20").status_code == 403
 
 
 def test_operational_priorities_and_journey_snapshot(client):

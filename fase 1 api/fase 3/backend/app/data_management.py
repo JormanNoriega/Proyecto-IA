@@ -308,6 +308,17 @@ def register_data_routes(app, db, admin, features, source_data, predict_active, 
             con.execute("DELETE FROM operational_records WHERE batch=?", (batch,))
         return {"eliminados": len(rows)}
 
+    @app.get("/api/v1/data/territorial-years")
+    def territorial_years(department: str, user=Depends(admin)):
+        if len(department) != 2 or not department.isascii() or not department.isdigit():
+            raise HTTPException(422, "Departamento inválido.")
+        with db() as con:
+            rows = con.execute(
+                "SELECT DISTINCT year FROM operational_records WHERE substr(code,1,2)=? ORDER BY year DESC",
+                (department,),
+            ).fetchall()
+        return {"years": [row["year"] for row in rows]}
+
     @app.get("/api/v1/data/territorial-records")
     def territorial_records(department: str, year: int, user=Depends(admin)):
         if len(department) != 2 or not department.isascii() or not department.isdigit() or not 1900 <= year <= 2100:
