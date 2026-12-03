@@ -15,6 +15,10 @@ Esta documentación describe el alcance aprobado y las decisiones iniciales del 
 | [07 — Plan de implementación](07_PLAN_IMPLEMENTACION.md) | Bloques de entrega, dependencias y riesgos |
 | [08 — Pruebas y ejecución](08_PRUEBAS_EJECUCION.md) | Verificación funcional, seguridad y reproducibilidad |
 | [09 — Jornadas, territorio y datos de IA](09_PLAN_JORNADAS_DATOS.md) | Catálogo nacional, bases, jornadas multibase, distancias, plantillas y evaluación |
+| [10 — Auditoría geográfica](10_AUDITORIA_GEOGRAFICA.md) | Fuentes, geometrías y validación territorial |
+| [11 — Auditoría de etiqueta](11_AUDITORIA_ETIQUETA.md) | Cálculo histórico y adaptación operativa anual |
+| [12 — Revisión rápida](12_REVISION_RAPIDA.md) | Reparaciones de consultas y pruebas de interacción |
+| [13 — Protocolo temporal propuesto](13_PROTOCOLO_EVALUACION_TEMPORAL.md) | Contaminación detectada, insumos necesarios y evaluación con referencias congeladas |
 
 ## Reglas de mantenimiento
 

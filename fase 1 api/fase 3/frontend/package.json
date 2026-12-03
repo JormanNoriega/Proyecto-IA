@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build"
+    "build": "tsc -b && vite build",
+    "test:e2e": "tsc -p tsconfig.e2e.json && playwright test"
   },
   "dependencies": {
     "@types/leaflet": "^1.9.23",
@@ -19,6 +20,8 @@
     "vite": "^6.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0"
   }

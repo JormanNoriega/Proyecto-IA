@@ -100,6 +100,49 @@ def test_osm_facilities_filter_and_failure(client, monkeypatch):
     assert client.get("/api/v1/geography/departments/20/health-facilities").status_code == 503
 
 
+@pytest.mark.parametrize("elements", [[], [
+    {"type": "node", "id": 2, "lat": 4.6, "lon": -74.6},
+]])
+def test_osm_incomplete_success_preserves_cache(client, monkeypatch, elements):
+    import json
+    from datetime import datetime, timezone
+    from shapely.geometry import box
+    from app import main
+
+    login(client, "admin")
+    monkeypatch.setattr(main.geography, "source_verified", lambda: True)
+    monkeypatch.setattr(main.geography, "geometry", lambda kind, code: box(-75, 4, -74, 5))
+    monkeypatch.setattr(main.time, "sleep", lambda seconds: None)
+    payload = json.dumps({"items": [{"osm_id": 1, "name": "Hospital guardado"}]})
+    fetched_at = datetime.now(timezone.utc).isoformat()
+    with main.db() as con:
+        con.execute("INSERT INTO health_facility_cache VALUES(?,?,?)", ("20", fetched_at, payload))
+
+    calls = []
+    class Response:
+        def raise_for_status(self):
+            pass
+        def json(self):
+            return {"elements": elements, "remark": "runtime error: Query timed out"}
+    def incomplete(*args, **kwargs):
+        calls.append(args)
+        return Response()
+    monkeypatch.setattr(main.httpx, "post", incomplete)
+    response = client.get("/api/v1/geography/departments/20/health-facilities?refresh=true")
+    assert response.status_code == 200
+    result = response.json()
+    assert result["cached"] and result["stale"]
+    assert result["items"][0]["name"] == "Hospital guardado"
+    assert result["fetched_at"] == fetched_at
+    assert len(calls) == 3
+    with main.db() as con:
+        saved = con.execute("SELECT fetched_at,payload FROM health_facility_cache WHERE department='20'").fetchone()
+        assert saved["payload"] == payload
+        assert saved["fetched_at"] == fetched_at
+        con.execute("DELETE FROM health_facility_cache")
+    assert client.get("/api/v1/geography/departments/20/health-facilities").status_code == 503
+
+
 def test_locate_municipality_requires_unique_geometry(client, monkeypatch):
     from shapely.geometry import box
     from app import main

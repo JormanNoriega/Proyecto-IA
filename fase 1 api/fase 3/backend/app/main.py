@@ -429,7 +429,12 @@ def department_health_facilities(code: str, refresh: bool = False, user=Depends(
                                   headers={"User-Agent": "TerritorioSalud/1.0", "Accept": "application/json"},
                                   timeout=httpx.Timeout(25.0, connect=5.0), trust_env=False)
             response.raise_for_status()
-            candidate = response.json()["elements"]
+            payload = response.json()
+            # Overpass can report timeout/resource errors in a successful HTTP response.
+            # Its elements may then be empty or partial and must not replace the cache.
+            if not isinstance(payload, dict) or payload.get("remark"):
+                raise ValueError("Respuesta incompleta de Overpass")
+            candidate = payload["elements"]
             if not isinstance(candidate, list):
                 raise ValueError("Respuesta inválida")
             elements = candidate
