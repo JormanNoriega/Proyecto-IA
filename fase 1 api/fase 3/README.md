@@ -10,19 +10,19 @@ La pantalla de Gestión de datos permite descargar plantillas Excel y CSV y un d
 
 En Laboratorio IA, el administrador selecciona registros operativos completos con consultas para crear una versión del dataset. La etiqueta se calcula automáticamente por año con la cohorte operativa disponible: se necesitan al menos 30 registros con consultas y población por cada una de las cinco bandas; se limita la tasa al percentil 99 anual, se calcula la brecha respecto a la mediana de su banda, se excluyen hubs (tasa al menos tres veces la mediana) y se aplica el percentil 2/3 de brecha de ese año. Esta regla anual es una adaptación, no idéntica al umbral global histórico. La versión congela las referencias usadas, etiquetas y huellas. También se rechazan municipios con clasificación histórica de hub no inequívoca. Sin cohorte suficiente no se crea la versión con esa selección. Después se debe entrenar, evaluar y publicar expresamente. Los archivos `../../data/municipios_prueba.csv` y `.xlsx` contienen 150 registros sintéticos, no aptos para decisiones reales.
 
-Este directorio no modifica los datos, los modelos ni los informes de las fases anteriores. Las decisiones aquí documentadas definen el trabajo de implementación; no representan funcionalidades ya terminadas.
+Este directorio reutiliza los datos y modelos de las fases anteriores. Las secciones de estado y ejecución describen la aplicación actual; los documentos de alcance y planificación incluyen propuestas pendientes.
 
 ## Alcance aprobado
 
 - Ejecución inicial local con SQLite y persistencia.
 - Frontend React + TypeScript.
 - Backend FastAPI.
-- Mapa MapLibre con mapa base OpenFreeMap, sujeto a revisión de sus condiciones.
+- Mapa implementado con Leaflet y teselas de OpenStreetMap; consulta de establecimientos mediante Overpass. El diseño inicial proponía MapLibre/OpenFreeMap.
 - Datos e importación para municipios de toda Colombia; vista inicial centrada en Cesar.
 - Dos perfiles con inicio de sesión y sin registro público.
 - Datasets y modelos versionados; importar datos no cambia el modelo publicado.
 - Reutilización y adaptación de los modelos y el optimizador MILP existentes.
-- Se probará OSRM como proveedor vial; Haversine seguirá como alternativa explícita si OSRM no resulta viable. El prototipo actual usa Haversine.
+- Planificación multibase con elección entre Haversine y OSRM; este último usa un servidor público de demostración.
 - Mapa básico desde las primeras etapas.
 - Los ocho requisitos funcionales son obligatorios. Escenarios y mapa no los sustituyen.
 - El informe académico existente queda fuera de esta tarea.
@@ -68,7 +68,7 @@ Los archivos `.gitkeep` únicamente conservan directorios vacíos en Git.
 
 Empezar por [el índice de documentación](doc/README.md).
 
-Los acuerdos más recientes y el plan de implementación están en [Jornadas, territorio y datos de IA](doc/09_PLAN_JORNADAS_DATOS.md). Hay una primera planificación multibase con Haversine y guardado automático; el asistente completo y las demás funciones propuestas siguen pendientes.
+Los acuerdos y el plan de implementación están en [Jornadas, territorio y datos de IA](doc/09_PLAN_JORNADAS_DATOS.md). La interfaz actual incluye un asistente multibase con selección de proveedor de distancias, propuesta y guardado tras revisión. La [revisión rápida](doc/12_REVISION_RAPIDA.md) registra las reparaciones y comprobaciones recientes.
 
 El catálogo se inicializa en SQLite desde `../data/processed/dim_municipio.csv`, copia procesada en fase 1 de [DIVIPOLA gdxc-w37w, DANE](https://www.datos.gov.co/d/gdxc-w37w), licencia CC BY-SA 4.0. Contiene 1.122 entidades, incluidas áreas no municipalizadas e islas; la fecha de corte exacta de la copia local no está verificada. Se conservan el hash y la fecha de importación. No se actualiza automáticamente.
 
@@ -78,7 +78,7 @@ El asistente de jornadas selecciona automáticamente el último año disponible 
 
 Los archivos originales del DANE deben permanecer en `data/geography/mgn_2025/originals/`. Para regenerar la auditoría y contornos simplificados, ejecutar desde `backend`: `python -m app.mgn_import`. La aplicación verifica los hashes de los ZIP frente al informe antes de validar. Los metadatos de ambos archivos restringen modificación y distribución sin autorización; permiten productos derivados con citación. No redistribuir los archivos ni derivados sin aclarar las condiciones aplicables con el DANE. Fuente: Departamento Administrativo Nacional de Estadística - DANE, www.dane.gov.co.
 
-En **Planificar brigadas**, seleccionar una fecha, departamento, año de datos y bases registradas con su capacidad. La propuesta se guarda al generarse y presenta asignaciones y recursos sin usar. El límite es de ida en línea recta; no demuestra acceso vial. El objetivo reutiliza provisionalmente la fórmula histórica y no está validado. Los indicadores siguen vinculados a los datos históricos o al dataset del modelo publicado; no representan necesariamente la situación actual. La API anterior `/plans` sigue disponible para compatibilidad y utiliza una sola base.
+En **Planificar brigadas**, seleccionar fecha, territorio, fuente de datos y bases registradas con su capacidad. El asistente permite elegir Haversine u OSRM, generar la propuesta y guardarla tras revisión. El límite es de distancia de ida según el proveedor: Haversine es línea recta; OSRM estima distancia vial y no garantiza acceso real. El objetivo reutiliza provisionalmente la fórmula histórica y no está validado. Los indicadores siguen vinculados a la fuente seleccionada; no representan necesariamente la situación actual. La API anterior `/plans` sigue disponible para compatibilidad y utiliza una sola base.
 
 ## Activos de referencia
 
@@ -128,17 +128,28 @@ cd backend
 python -m pytest tests -q
 ```
 
+Para compilar el frontend y ejecutar pruebas de interacción en Chromium, desde `fase 3/frontend/`:
+
+```powershell
+npm ci
+npx playwright install chromium
+npm run build
+npm run test:e2e
+```
+
+Las pruebas abren la aplicación real con React y Leaflet en el puerto 4173, y simulan las respuestas de la API y las teselas. Comprueban consultas demoradas/fallidas, actualización de establecimientos, cambios de departamento, visibilidad de la capa y respuestas fuera de orden al cambiar filtros. No necesitan iniciar el backend ni utilizar credenciales o datos locales. El puerto 4173 debe estar libre; Playwright inicia y detiene su propio servidor.
+
 Los datos locales se guardan en `storage/`, que está excluido de Git. El mapa base necesita conexión a internet; los datos y el modelo se leen de las fases anteriores.
 
 ## Limitaciones conocidas de esta versión
 
 - La vista territorial y el registro de bases muestran contornos simplificados del departamento y del municipio seleccionado; son referencias geoestadísticas, no un deslinde jurídico. La vista territorial incluye todas las bases registradas, aunque las de otros departamentos pueden quedar fuera del encuadre.
-- La importación guarda inmediatamente filas válidas con validación básica; todavía no ofrece vista previa, versiones ni validación completa de DIVIPOLA.
+- La importación operativa ofrece previsualización y confirmación explícita, valida contra el catálogo territorial local y conserva registros e historial. La vigencia de las fuentes declaradas requiere revisión.
 - Los registros adicionales se conservan separados hasta crear una versión del dataset; solo se usan para entrenar si cuentan con etiqueta válida y al menos 20 variables predictoras. Las estadísticas de la pantalla de datos siguen siendo del histórico.
-- La etiqueta histórica fue construida antes de particionar: las métricas nuevas **pueden contener contaminación** y no constituyen una prueba ciega rigurosa. Se requiere rediseñar la construcción de etiquetas para evaluación confiable.
+- Las etiquetas históricas y operativas anuales se calculan antes de la partición por municipio: las métricas **pueden contener contaminación** y no constituyen una prueba ciega rigurosa. Además, los perfiles de diagnóstico históricos agregan varios años. El [protocolo propuesto de evaluación temporal](doc/13_PROTOCOLO_EVALUACION_TEMPORAL.md) detalla los insumos que deben reconstruirse y la separación de referencias.
 - Inicialmente se utiliza el modelo heredado de fase 2, cuya demo reemplaza faltantes por cero. Un administrador puede publicar un modelo nuevo con imputación ajustada solo en entrenamiento. Las probabilidades no están calibradas y no son diagnóstico clínico.
-- La importación todavía no ofrece previsualización/confirmación ni validación completa de DIVIPOLA; los ocho requisitos aún necesitan verificación integral.
-- La planificación usa Valledupar como base fija y distancias Haversine, no rutas viales. La interfaz de proveedor sustituible y comparación de escenarios quedan pendientes.
+- Las pruebas automatizadas cubren los flujos descritos, pero los ocho requisitos todavía necesitan verificación integral con datos y servicios reales.
+- La planificación multibase dispone de Haversine y OSRM. Las distancias, el objetivo y la disponibilidad real de las brigadas requieren validación operativa.
 - El prototipo está diseñado para uso local, no para exposición pública en internet.
 
 La documentación en `doc/` es el plan objetivo; puede describir funciones aún pendientes.

@@ -91,6 +91,7 @@ def initialize():
         CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS territories (code TEXT PRIMARY KEY, department_code TEXT NOT NULL, department TEXT NOT NULL, name TEXT NOT NULL, kind TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS territory_metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS health_facility_cache (department TEXT PRIMARY KEY, fetched_at TEXT NOT NULL, payload TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS journey_drafts (token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created TEXT NOT NULL, data TEXT NOT NULL, saved_plan_id INTEGER);
         CREATE TABLE IF NOT EXISTS bases (id INTEGER PRIMARY KEY, name TEXT NOT NULL, municipality_code TEXT NOT NULL, latitude REAL NOT NULL, longitude REAL NOT NULL, coordinate_source TEXT NOT NULL, created TEXT NOT NULL, created_by TEXT NOT NULL, FOREIGN KEY(municipality_code) REFERENCES territories(code));
         """)
@@ -384,6 +385,128 @@ def department_outline(code: str, user=Depends(current_user)):
     if feature is None:
         raise HTTPException(404, "Contorno departamental no disponible.")
     return feature
+
+
+@app.get("/api/v1/geography/departments/{code}/health-facilities")
+def department_health_facilities(code: str, refresh: bool = False, user=Depends(current_user)):
+    """Search OSM without sending operational or patient data to the provider."""
+    if len(code) != 2 or not code.isascii() or not code.isdigit():
+        raise HTTPException(422, "Código de departamento inválido.")
+    if not geography.source_verified():
+        raise HTTPException(503, "La geometría territorial no está disponible.")
+    geom = geography.geometry("department", code)
+    if geom is None:
+        raise HTTPException(404, "Departamento no encontrado.")
+    with db() as con:
+        cached = con.execute("SELECT fetched_at,payload FROM health_facility_cache WHERE department=?", (code,)).fetchone()
+    cached_result = None
+    cached_at = None
+    if cached:
+        try:
+            candidate = json.loads(cached["payload"])
+            timestamp = datetime.fromisoformat(cached["fetched_at"])
+            if isinstance(candidate, dict) and isinstance(candidate.get("items"), list) and timestamp.tzinfo is not None:
+                cached_result, cached_at = candidate, timestamp
+        except (ValueError, TypeError):
+            pass
+    now = datetime.now(timezone.utc)
+    if cached_result is not None and not refresh and timedelta(0) <= now - cached_at < timedelta(hours=24):
+        return {**cached_result, "cached": True, "stale": False, "fetched_at": cached["fetched_at"]}
+    west, south, east, north = geom.bounds
+    query = (f'[out:json][timeout:20];'
+             f'(nwr["amenity"~"^(hospital|clinic)$"]({south},{west},{north},{east});'
+             f'nwr["healthcare"~"^(hospital|clinic|centre)$"]({south},{west},{north},{east}););'
+             f'out center 2000;')
+    elements = None
+    endpoints = ("https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+                 "https://overpass-api.de/api/interpreter",
+                 "https://maps.mail.ru/osm/tools/overpass/api/interpreter")
+    for attempt, endpoint in enumerate(endpoints):
+        if attempt:
+            time.sleep(attempt)
+        try:
+            response = httpx.post(endpoint, data={"data": query},
+                                  headers={"User-Agent": "TerritorioSalud/1.0", "Accept": "application/json"},
+                                  timeout=httpx.Timeout(25.0, connect=5.0), trust_env=False)
+            response.raise_for_status()
+            payload = response.json()
+            # Overpass can report timeout/resource errors in a successful HTTP response.
+            # Its elements may then be empty or partial and must not replace the cache.
+            if not isinstance(payload, dict) or payload.get("remark"):
+                raise ValueError("Respuesta incompleta de Overpass")
+            candidate = payload["elements"]
+            if not isinstance(candidate, list):
+                raise ValueError("Respuesta inválida")
+            elements = candidate
+            break
+        except (httpx.HTTPError, ValueError, KeyError, TypeError):
+            continue
+    if elements is None:
+        if cached_result is not None:
+            return {**cached_result, "cached": True, "stale": True, "fetched_at": cached["fetched_at"],
+                    "warning": "No se pudo actualizar. Se muestra la última consulta guardada, que puede estar desactualizada."}
+        raise HTTPException(503, "La búsqueda falló tras tres intentos y no hay datos guardados. Revisa tu conexión o registra una base manualmente.")
+    from shapely.geometry import Point
+    facilities, seen = [], set()
+    for element in elements:
+        if not isinstance(element, dict):
+            continue
+        center = element.get("center") or element
+        if not isinstance(center, dict):
+            continue
+        lat, lon = center.get("lat"), center.get("lon")
+        if (not isinstance(lat, (float, int)) or isinstance(lat, bool)
+                or not isinstance(lon, (float, int)) or isinstance(lon, bool)
+                or not math.isfinite(lat) or not math.isfinite(lon)
+                or not geom.covers(Point(lon, lat))):
+            continue
+        kind, osm_id = element.get("type"), element.get("id")
+        if kind not in ("node", "way", "relation") or not isinstance(osm_id, int):
+            continue
+        key = (kind, osm_id)
+        if key in seen:
+            continue
+        seen.add(key)
+        tags = element.get("tags") if isinstance(element.get("tags"), dict) else {}
+        facilities.append({"osm_type": kind, "osm_id": osm_id,
+                           "name": str(tags.get("name") or "Establecimiento sin nombre")[:160],
+                           "kind": str(tags.get("healthcare") or tags.get("amenity") or "")[:80],
+                           "latitude": lat, "longitude": lon})
+    result = {"items": facilities, "limit": 2000, "possibly_truncated": len(elements) >= 2000,
+              "source": "OpenStreetMap/Overpass", "warning": "Información no verificada y posiblemente incompleta."}
+    fetched_at = datetime.now(timezone.utc).isoformat()
+    with db() as con:
+        con.execute("INSERT INTO health_facility_cache(department,fetched_at,payload) VALUES(?,?,?) "
+                    "ON CONFLICT(department) DO UPDATE SET fetched_at=excluded.fetched_at,payload=excluded.payload",
+                    (code, fetched_at, json.dumps(result, ensure_ascii=False)))
+    return {**result, "cached": False, "stale": False, "fetched_at": fetched_at}
+
+
+@app.get("/api/v1/geography/departments/{code}/locate-municipality")
+def locate_municipality(code: str, latitude: float, longitude: float, user=Depends(current_user)):
+    if (len(code) != 2 or not code.isascii() or not code.isdigit()
+            or not math.isfinite(latitude) or not math.isfinite(longitude)
+            or abs(latitude) > 90 or abs(longitude) > 180):
+        raise HTTPException(422, "Departamento o coordenadas inválidos.")
+    if not geography.source_verified():
+        raise HTTPException(503, "No se dispone de geometrías verificadas.")
+    with db() as con:
+        territories = [dict(row) for row in con.execute(
+            "SELECT code,name FROM territories WHERE department_code=? ORDER BY code", (code,))]
+    if not territories:
+        raise HTTPException(404, "Departamento no encontrado.")
+    from shapely.geometry import Point
+    point = Point(longitude, latitude)
+    matches = []
+    for territory in territories:
+        geom = geography.geometry("municipality", territory["code"])
+        if geom is None:
+            raise HTTPException(503, "No se pudo comprobar toda la geometría municipal.")
+        if geom.covers(point):
+            matches.append(territory)
+    if len(matches) != 1:
+        return {"municipality": None, "message": "No se pudo identificar un único municipio; selecciónalo manualmente."}
+    return {"municipality": matches[0], "message": "Municipio identificado por geometría; revisa la ubicación."}
 
 
 @app.get("/api/v1/geography/municipalities/{code}")

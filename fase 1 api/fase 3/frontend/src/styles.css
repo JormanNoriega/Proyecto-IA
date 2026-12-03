@@ -8,6 +8,21 @@
 .journey-bases{margin-bottom:20px}.journey-base{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #edf1ed}.journey-base-choice{display:flex;align-items:center;gap:10px}.journey-base-choice small{display:block;margin-top:4px;color:#526d61}.journey-base>label:last-child:not(.journey-base-choice){display:flex;align-items:center;gap:8px;font-size:11px}.journey-base input[type=number]{width:72px}
 .journey-base-choice input[type=checkbox]{accent-color:#315e54}
 .journey-base{padding:12px;border:1px solid transparent;border-top-color:#edf1ed;border-radius:8px}.journey-base.is-selected{background:#edf6ed;border-color:#c7ddc8}
+.journey-bases{display:grid;gap:8px;margin-bottom:20px}
+.journey-base{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:16px;padding:14px 16px;border:1px solid #e1ebe3;border-radius:10px;background:#fff;transition:border-color .15s,background-color .15s}
+.journey-base:hover{border-color:#b9d3c1;background:#f8fbf8}
+.journey-base.is-selected{background:#edf6ed;border-color:#b5d6ba}
+.journey-base-choice{display:flex;align-items:center;gap:13px;min-width:0;cursor:pointer}
+.journey-base-choice input[type=checkbox]{flex:none;width:18px;height:18px;margin:0;padding:0;accent-color:#315e54}
+.journey-base-info{display:block;min-width:0}
+.journey-base-info strong{display:block;overflow-wrap:anywhere;line-height:1.4;font-size:13px}
+.journey-base-choice .journey-base-info small{display:block;margin-top:4px;color:#617b6d;font-size:12px}
+.journey-base-status{justify-self:start;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:700;line-height:1.35;white-space:normal}
+.journey-base-status.is-valid{color:#316a49;background:#e1f1e4}
+.journey-base-status.is-pending{color:#8a592a;background:#fff2de}
+.journey-base .journey-base-capacity{display:flex;align-items:center;gap:8px;margin:0;font-size:11px;font-weight:700;color:#526d61}
+.journey-base .journey-base-capacity input{width:70px;min-width:70px}
+@media(max-width:720px){.journey-base{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:13px}.journey-base-choice{grid-column:1/-1}.journey-base-status{grid-column:1}.journey-base .journey-base-capacity{grid-column:2}.journey-base-info strong{font-size:12px}}
 .base-side{display:flex;flex-direction:column;gap:20px;min-width:0}.base-map{height:390px;margin-top:18px;border-radius:8px;overflow:hidden;background:#e7eee8;cursor:crosshair}.base-map-warning{margin-top:10px;font-size:12px;color:#814624}.base-side .version-list{max-height:320px}@media(max-width:720px){.base-map{height:320px}}
 .journey-steps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}.journey-steps span{padding:9px 13px;border:1px solid #d6e3d8;border-radius:8px;color:#526d61;font-size:12px;font-weight:700}.journey-steps span[aria-current=step]{background:#153e3a;color:#fff;border-color:#153e3a}.journey-history{margin-top:20px}.journey-history .version-list{max-height:320px;overflow:auto}.journey-history button{white-space:nowrap}
 .journey-priority-table tr[draggable=true]{cursor:grab}.journey-priority-table tr.journey-dragging{opacity:.45}.journey-drag-handle{color:#6b8b79;letter-spacing:-.15em;margin-right:5px}.journey-order-buttons{display:flex;gap:5px}.journey-order-buttons button.secondary{padding:6px 10px;min-width:34px}
@@ -24,3 +39,31 @@
 .explorer .map-wrap{min-height:520px}@media(max-width:720px){.explorer .map-wrap{min-height:420px}}
 .data-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:16px 0}.data-actions a{color:#245f50;font-weight:700}.data-fields{margin:18px 0}.data-fields summary{cursor:pointer;font-weight:700;color:#245f50}.data-fields .form-grid{margin-top:14px}.data-preview{margin-top:20px}.data-preview>p{margin:8px 0 16px;color:#526c63;font-size:13px}
 .record-actions{display:flex;flex-wrap:wrap;gap:6px}.record-actions .primary{padding:6px 10px;white-space:nowrap}
+.leaflet-interactive:focus:not(:focus-visible){outline:none}
+.territorial-year{display:flex;flex-direction:column;gap:7px;max-width:240px;margin:18px 0;color:#49665b;font-size:12px;font-weight:700}
+.territorial-year select{width:100%}
+.territorial-indicators{min-width:260px;max-width:620px}
+.territorial-indicators summary{cursor:pointer;color:#235b4b;font-weight:700}
+.territorial-indicators .footnote{margin:12px 0}
+.territorial-indicators dl{display:grid;grid-template-columns:repeat(2,minmax(145px,1fr));gap:8px;margin:12px 0}
+.territorial-indicators dl>div{padding:10px 12px;border:1px solid #e2ece4;border-radius:8px;background:#f7faf7}
+.territorial-indicators dt{color:#526d61;font-size:11px;line-height:1.4}
+.territorial-indicators dt small{display:block;color:#789083;margin-top:3px;font-size:10px}
+.territorial-indicators dd{margin:5px 0 0;color:#193d3a;font-size:13px;font-weight:700;overflow-wrap:anywhere}
+@media(max-width:720px){.territorial-indicators{min-width:230px}.territorial-indicators dl{grid-template-columns:1fr}}
+.territory-facility-marker{display:grid;place-items:center;width:26px;height:26px;padding:0;border:2px solid #fff;border-radius:50%;background:#b66b2e;color:#fff;font-size:16px;font-weight:800;line-height:1;box-shadow:0 2px 6px #162d2955;cursor:pointer}
+.territory-facility-marker:focus-visible{outline:3px solid #152f2a;outline-offset:2px}
+.facility-status{padding:0 20px 12px;color:#526d61;font-size:11px;line-height:1.5}
+.territory-marker-legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
+.territory-marker-legend>span{display:inline-flex;align-items:center;gap:7px}
+.territory-marker-legend .territory-base-marker,.territory-marker-legend .territory-facility-marker{flex:none;cursor:default}
+.journey-priority-pin{display:block;width:28px;height:39px;color:#ea4335;filter:drop-shadow(0 2px 2px #1c2c2b77)}
+.journey-priority-pin svg{display:block;width:100%;height:100%}
+button.journey-priority-pin{padding:0;border:0;background:transparent;cursor:pointer}
+button.journey-priority-pin:focus-visible{outline:3px solid #173d39;outline-offset:2px;border-radius:6px}
+.journey-legend-items .territory-base-marker{width:22px;height:22px;box-shadow:none}
+.journey-legend-items .territory-base-marker::before{width:12px;height:12px}
+.journey-legend-items .journey-priority-pin{width:18px;height:25px;filter:none}
+.base-confirm-location{display:flex;align-items:center;gap:10px;line-height:1.45;cursor:pointer}
+.base-confirm-location input[type=checkbox]{flex:0 0 auto;width:18px;height:18px;margin:0;padding:0;accent-color:#315e54}
+.base-locked-fields input:disabled,.base-locked-fields select:disabled{background:#eef3ef;border-color:#d5e0d7;color:#49645a;opacity:1;cursor:not-allowed}

@@ -1,0 +1,118 @@
+- generic [ref=e33]:
+  - complementary [ref=e34]:
+    - generic [ref=e39]:
+      - strong [ref=e40]: territoriosalud
+      - generic [ref=e41]: Inteligencia territorial
+    - generic [ref=e42]: ESPACIO DE TRABAJO
+    - navigation "Navegación principal" [ref=e43]:
+      - button "Vista territorial" [ref=e44] [cursor=pointer]
+      - button "Consultar modelo" [ref=e52] [cursor=pointer]
+      - button "Planificar brigadas" [active] [ref=e55] [cursor=pointer]
+      - button "Bases operativas" [ref=e60] [cursor=pointer]
+      - generic [ref=e65]: ADMINISTRACIÓN
+      - button "Gestión de datos" [ref=e66] [cursor=pointer]
+      - button "Laboratorio IA" [ref=e71] [cursor=pointer]
+      - button "Usuarios" [ref=e74] [cursor=pointer]
+    - generic [ref=e80]:
+      - paragraph [ref=e85]:
+        - strong [ref=e86]: Apoyo a decisiones
+        - text: Los resultados requieren revisión humana.
+      - button "A agy Administrador IA" [ref=e87] [cursor=pointer]:
+        - generic [ref=e88]: A
+        - generic [ref=e89]:
+          - strong [ref=e90]: agy
+          - generic [ref=e91]: Administrador IA
+  - main [ref=e95]:
+    - generic [ref=e96]:
+      - generic [ref=e97]:
+        - text: Plataforma
+        - strong [ref=e100]: Planificar brigadas
+      - generic [ref=e101]: Sistema local
+    - generic [ref=e107]:
+      - generic [ref=e26211]:
+        - generic [ref=e26212]: PLANIFICACIÓN OPERATIVA
+        - heading "Planificar una jornada" [level=1] [ref=e26214]
+        - paragraph [ref=e26215]: Prepara recursos, consulta prioridades y revisa la propuesta antes de guardarla.
+      - generic "Progreso de la jornada" [ref=e26216]:
+        - generic [ref=e26217]: 1 · Jornada y recursos
+        - generic [ref=e26218]: 2 · Prioridades y distancias
+        - generic [ref=e26219]: 3 · Revisar y guardar
+      - generic [ref=e26220]:
+        - generic [ref=e26222]:
+          - heading "Jornada y recursos" [level=2] [ref=e26223]
+          - paragraph [ref=e26224]: Elige el departamento de destino, la fecha y una o varias bases.
+        - generic [ref=e26225]:
+          - generic [ref=e26226]:
+            - text: Fecha de la jornada
+            - textbox "Fecha de la jornada" [ref=e26227]
+          - generic [ref=e26228]:
+            - text: Departamento de destino
+            - combobox "Departamento de destino" [ref=e26229]:
+              - option "AMAZONAS"
+              - option "ANTIOQUIA"
+              - option "ARAUCA"
+              - option "ARCHIPIÉLAGO DE SAN ANDRÉS, PROVIDENCIA Y SANTA CATALINA"
+              - option "ATLÁNTICO"
+              - option "BOGOTÁ, D.C."
+              - option "BOLÍVAR"
+              - option "BOYACÁ"
+              - option "CALDAS"
+              - option "CAQUETÁ"
+              - option "CASANARE"
+              - option "CAUCA"
+              - option "CESAR" [selected]
+              - option "CHOCÓ"
+              - option "CUNDINAMARCA"
+              - option "CÓRDOBA"
+              - option "GUAINÍA"
+              - option "GUAVIARE"
+              - option "HUILA"
+              - option "LA GUAJIRA"
+              - option "MAGDALENA"
+              - option "META"
+              - option "NARIÑO"
+              - option "NORTE DE SANTANDER"
+              - option "PUTUMAYO"
+              - option "QUINDÍO"
+              - option "RISARALDA"
+              - option "SANTANDER"
+              - option "SUCRE"
+              - option "TOLIMA"
+              - option "VALLE DEL CAUCA"
+              - option "VAUPÉS"
+              - option "VICHADA"
+          - generic [ref=e26230]:
+            - text: Datos para prioridades
+            - combobox "Datos para prioridades" [ref=e26231]:
+              - option "Históricos del modelo" [selected]
+              - option "Operativos declarados"
+        - generic [ref=e26232]:
+          - heading "Bases y brigadas" [level=2] [ref=e26233]
+          - paragraph [ref=e26234]: Indica la disponibilidad para esta jornada; registrar una base no implica disponibilidad.
+        - generic [ref=e26235]:
+          - generic [ref=e26237]:
+            - checkbox "HOSPITALITO VALLEDUPAR, CESAR · Ubicación validada" [ref=e26238]
+            - generic [ref=e26239]:
+              - strong [ref=e26240]: HOSPITALITO
+              - generic [ref=e26241]: VALLEDUPAR, CESAR · Ubicación validada
+          - generic [ref=e26243]:
+            - checkbox "HOSPITALITO V2 VALLEDUPAR, CESAR · Ubicación validada" [ref=e26244]
+            - generic [ref=e26245]:
+              - strong [ref=e26246]: HOSPITALITO V2
+              - generic [ref=e26247]: VALLEDUPAR, CESAR · Ubicación validada
+        - paragraph [ref=e26248]: Revisa las bases pendientes antes de usarlas; la aplicación no confirma su disponibilidad ni habilitación sanitaria.
+        - button "Consultar prioridades" [ref=e26249] [cursor=pointer]
+      - generic [ref=e26250]:
+        - heading "Planes guardados" [level=2] [ref=e26251]
+        - paragraph [ref=e26252]: Consulta las instantáneas guardadas previamente.
+        - generic [ref=e26253]:
+          - generic [ref=e26254]:
+            - generic [ref=e26255]:
+              - strong [ref=e26256]: "Plan #2 · 2026-11-28"
+              - generic [ref=e26257]: Datos 2021 · Haversine · 1 asignaciones
+            - button "Ver plan" [ref=e26258] [cursor=pointer]
+          - generic [ref=e26259]:
+            - generic [ref=e26260]:
+              - strong [ref=e26261]: "Plan #1 · 2026-11-28"
+              - generic [ref=e26262]: Datos 2021 · Haversine · 1 asignaciones
+            - button "Ver plan" [ref=e26263] [cursor=pointer]

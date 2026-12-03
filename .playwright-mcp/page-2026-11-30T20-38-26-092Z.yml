@@ -1,0 +1,172 @@
+- generic [ref=e33]:
+  - complementary [ref=e34]:
+    - generic [ref=e39]:
+      - strong [ref=e40]: territoriosalud
+      - generic [ref=e41]: Inteligencia territorial
+    - generic [ref=e42]: ESPACIO DE TRABAJO
+    - navigation "Navegación principal" [ref=e43]:
+      - button "Vista territorial" [ref=e44] [cursor=pointer]
+      - button "Consultar modelo" [ref=e52] [cursor=pointer]
+      - button "Planificar brigadas" [ref=e55] [cursor=pointer]
+      - button "Bases operativas" [ref=e60] [cursor=pointer]
+      - generic [ref=e65]: ADMINISTRACIÓN
+      - button "Gestión de datos" [ref=e66] [cursor=pointer]
+      - button "Laboratorio IA" [ref=e71] [cursor=pointer]
+      - button "Usuarios" [ref=e74] [cursor=pointer]
+    - generic [ref=e80]:
+      - paragraph [ref=e85]:
+        - strong [ref=e86]: Apoyo a decisiones
+        - text: Los resultados requieren revisión humana.
+      - button "A agy Administrador IA" [ref=e87] [cursor=pointer]:
+        - generic [ref=e88]: A
+        - generic [ref=e89]:
+          - strong [ref=e90]: agy
+          - generic [ref=e91]: Administrador IA
+  - main [ref=e95]:
+    - generic [ref=e96]:
+      - generic [ref=e97]:
+        - text: Plataforma
+        - strong [ref=e100]: Bases operativas
+      - generic [ref=e101]: Sistema local
+    - generic [ref=e107]:
+      - generic [ref=e26143]:
+        - heading "Bases operativas" [level=1] [ref=e26144]
+        - paragraph [ref=e26145]: Registra los puntos desde los que podrían salir las brigadas.
+      - generic [ref=e26146]:
+        - generic [ref=e26147]:
+          - generic [ref=e26149]:
+            - heading "Registrar una base" [level=2] [ref=e26150]
+            - paragraph [ref=e26151]: Introduce una ubicación verificada; el municipio no necesita tener datos de IA.
+          - generic [ref=e26152]:
+            - generic [ref=e26153]:
+              - text: Nombre de la base
+              - textbox "Nombre de la base" [ref=e26154]
+            - generic [ref=e26155]:
+              - text: Departamento
+              - combobox "Departamento" [ref=e26156]:
+                - option "AMAZONAS"
+                - option "ANTIOQUIA"
+                - option "ARAUCA"
+                - option "ARCHIPIÉLAGO DE SAN ANDRÉS, PROVIDENCIA Y SANTA CATALINA"
+                - option "ATLÁNTICO"
+                - option "BOGOTÁ, D.C."
+                - option "BOLÍVAR"
+                - option "BOYACÁ"
+                - option "CALDAS"
+                - option "CAQUETÁ"
+                - option "CASANARE"
+                - option "CAUCA"
+                - option "CESAR" [selected]
+                - option "CHOCÓ"
+                - option "CUNDINAMARCA"
+                - option "CÓRDOBA"
+                - option "GUAINÍA"
+                - option "GUAVIARE"
+                - option "HUILA"
+                - option "LA GUAJIRA"
+                - option "MAGDALENA"
+                - option "META"
+                - option "NARIÑO"
+                - option "NORTE DE SANTANDER"
+                - option "PUTUMAYO"
+                - option "QUINDÍO"
+                - option "RISARALDA"
+                - option "SANTANDER"
+                - option "SUCRE"
+                - option "TOLIMA"
+                - option "VALLE DEL CAUCA"
+                - option "VAUPÉS"
+                - option "VICHADA"
+            - generic [ref=e26157]:
+              - text: Municipio
+              - combobox "Municipio" [ref=e26158]:
+                - option "Selecciona un municipio" [selected]
+                - option "AGUACHICA · 20011"
+                - option "AGUSTÍN CODAZZI · 20013"
+                - option "ASTREA · 20032"
+                - option "BECERRIL · 20045"
+                - option "BOSCONIA · 20060"
+                - option "CHIMICHAGUA · 20175"
+                - option "CHIRIGUANÁ · 20178"
+                - option "CURUMANÍ · 20228"
+                - option "EL COPEY · 20238"
+                - option "EL PASO · 20250"
+                - option "GAMARRA · 20295"
+                - option "GONZÁLEZ · 20310"
+                - option "LA GLORIA · 20383"
+                - option "LA JAGUA DE IBIRICO · 20400"
+                - option "LA PAZ · 20621"
+                - option "MANAURE BALCÓN DEL CESAR · 20443"
+                - option "PAILITAS · 20517"
+                - option "PELAYA · 20550"
+                - option "PUEBLO BELLO · 20570"
+                - option "RÍO DE ORO · 20614"
+                - option "SAN ALBERTO · 20710"
+                - option "SAN DIEGO · 20750"
+                - option "SAN MARTÍN · 20770"
+                - option "TAMALAMEQUE · 20787"
+                - option "VALLEDUPAR · 20001"
+            - generic [ref=e26159]:
+              - text: Latitud
+              - spinbutton "Latitud" [ref=e26160]
+            - generic [ref=e26161]:
+              - text: Longitud
+              - spinbutton "Longitud" [ref=e26162]
+            - generic [ref=e26163]:
+              - text: Fuente de coordenadas
+              - textbox "Fuente de coordenadas" [ref=e26164]:
+                - /placeholder: Ej. verificación en terreno
+          - generic [ref=e26165]:
+            - heading "Información de contacto (opcional)" [level=2] [ref=e26166]
+            - paragraph [ref=e26167]: Usa datos institucionales o autorizados; serán visibles para los usuarios de la aplicación.
+          - generic [ref=e26168]:
+            - generic [ref=e26169]:
+              - text: NIT de la institución
+              - textbox "NIT de la institución" [ref=e26170]:
+                - /placeholder: Incluye dígito de verificación si aplica
+            - generic [ref=e26171]:
+              - text: Dirección
+              - textbox "Dirección" [ref=e26172]
+            - generic [ref=e26173]:
+              - text: Teléfono de contacto
+              - textbox "Teléfono de contacto" [ref=e26174]
+            - generic [ref=e26175]:
+              - text: Responsable o contacto
+              - textbox "Responsable o contacto" [ref=e26176]
+          - status [ref=e26177]:
+            - strong [ref=e26178]: Ubicación pendiente
+            - paragraph [ref=e26179]: Selecciona municipio y coordenadas para comprobar la ubicación con el MGN 2025.
+          - generic [ref=e26180]:
+            - checkbox "Confirmo que revisé la ubicación de esta base." [ref=e26181]
+            - text: Confirmo que revisé la ubicación de esta base.
+          - button "Guardar base" [disabled] [ref=e26183]
+        - generic [ref=e26184]:
+          - generic [ref=e26185]:
+            - heading "Hospitales de OpenStreetMap" [level=2] [ref=e26186]
+            - paragraph [ref=e26187]: Busca en el departamento seleccionado. Confirma el municipio y verifica la ubicación antes de guardar el establecimiento como base para una jornada.
+            - button "Buscar establecimientos" [ref=e26188] [cursor=pointer]
+            - status [ref=e26209]: No fue posible consultar OpenStreetMap. Inténtalo de nuevo.
+          - generic [ref=e26189]:
+            - heading "Ubicación de la base" [level=2] [ref=e26190]
+            - paragraph [ref=e26191]: Acércate y haz clic en el mapa para completar las coordenadas. También puedes escribirlas a la izquierda.
+            - region "Mapa para seleccionar la ubicación de la base. También puedes escribir las coordenadas en el formulario." [ref=e26192]:
+              - generic:
+                - generic:
+                  - img:
+                    - generic [ref=e26193] [cursor=pointer]
+              - generic:
+                - generic [ref=e26194]:
+                  - button "Zoom in" [ref=e26195] [cursor=pointer]: +
+                  - button "Zoom out" [ref=e26196] [cursor=pointer]: −
+                - generic [ref=e26197]:
+                  - link "Leaflet" [ref=e26198] [cursor=pointer]:
+                    - /url: https://leafletjs.com
+                  - text: "| ©"
+                  - link "OpenStreetMap" [ref=e26203] [cursor=pointer]:
+                    - /url: https://www.openstreetmap.org/copyright
+                  - text: contributors
+            - paragraph [ref=e26204]: "Verde: departamento. Naranja: municipio seleccionado. Los contornos son simplificados; la comprobación usa la geometría original del MGN, que no certifica límites jurídicos."
+          - generic [ref=e26205]:
+            - heading "Bases del municipio seleccionado" [level=2] [ref=e26206]
+            - paragraph [ref=e26207]: Registrar una base no confirma brigadas disponibles.
+            - paragraph [ref=e26208]: Selecciona un municipio para consultar sus bases.

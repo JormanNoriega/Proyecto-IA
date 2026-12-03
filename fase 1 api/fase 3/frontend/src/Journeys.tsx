@@ -1,6 +1,19 @@
 import React, {useEffect, useMemo, useRef, useState} from "react";
-import * as maplibregl from "maplibre-gl";
-import {useDepartmentOutline} from "./useDepartmentOutline";
+import * as L from "leaflet";
+import {createLeafletMap} from "./leafletMap";
+
+function useDepartmentOutline(map:React.RefObject<L.Map|null>, department:string, request:(path:string,options?:RequestInit)=>Promise<any>, revision:unknown, revision2:unknown) {
+  const [error,setError]=useState("");
+  useEffect(()=>{
+    const m=map.current;if(!m)return;
+    let active=true;let layer:L.GeoJSON|undefined;setError("");
+    request(`/geography/departments/${encodeURIComponent(department)}`).then(feature=>{
+      if(active)layer=L.geoJSON(feature,{style:{color:"#315e54",weight:2.5,fill:false,interactive:false}}).addTo(m);
+    }).catch(()=>{if(active)setError("No está disponible el contorno del departamento.")});
+    return ()=>{active=false;layer?.remove()};
+  },[map,department,request,revision,revision2]);
+  return error;
+}
 
 type Base = {id:number; name:string; municipality:string; department:string; latitude:number; longitude:number; geo_status:string};
 type Candidate = {cod_mpio:string; nom_mpio:string; probability:number; latitud:number|null; longitud:number|null; fuente?:string; fecha_referencia?:string};
@@ -10,6 +23,17 @@ const allocationKey = (allocation:Allocation) => `${allocation.base_id}:${alloca
 type Journey = {id?:number; draft_token?:string; manually_reviewed?:boolean; parameters:{date:string;department:string;year:number;max_km:number;priority_order?:string[]|null}; selected:Allocation[]; bases:(Base & {brigades:number; unused:number})[]; candidates:Candidate[]; suggested_candidates?:Candidate[]; distance_matrix:{base_id:number;municipality_code:string;distance_km:number|null}[]; model:string; warning:string; objective:string; distance_provider:string; unassigned_municipalities:{code:string; name:string; reason:string}[]; excluded:{code:string; name:string; reason:string}[]};
 type Priority = {items:Candidate[]; year:number; model:string; warning:string; notice:string; candidates_hash:string; missing:{code:string;name:string}[]};
 type Props = {request:(path:string, options?:RequestInit)=>Promise<any>; json:(body:unknown)=>RequestInit; onBases:()=>void};
+
+const pinSvg='<svg viewBox="0 0 32 44" aria-hidden="true"><path d="M16 1C7.7 1 1 7.7 1 16c0 10.2 15 26 15 26s15-15.8 15-26C31 7.7 24.3 1 16 1z" fill="currentColor" stroke="white" stroke-width="1.5"/><circle cx="16" cy="16" r="6.4" fill="white"/></svg>';
+function baseMapIcon() {
+  const icon=document.createElement("span");icon.className="territory-base-marker";
+  return L.divIcon({className:"",html:icon,iconSize:[27,27],iconAnchor:[13,13]});
+}
+function destinationMapIcon(element:HTMLElement) {
+  element.className="journey-priority-pin";
+  element.innerHTML=pinSvg;
+  return L.divIcon({className:"",html:element,iconSize:[28,39],iconAnchor:[14,38]});
+}
 
 function JourneyRanking({title,description,items}:{title:string;description:string;items:Candidate[]}) {
   return <section className="journey-ranking">
@@ -25,30 +49,35 @@ function JourneyRanking({title,description,items}:{title:string;description:stri
 
 function PriorityMap({priority,bases,department,request}:{priority:Priority;bases:Base[];department:string;request:Props["request"]}) {
   const container=useRef<HTMLDivElement>(null);
-  const map=useRef<maplibregl.Map|null>(null);
+  const map=useRef<L.Map|null>(null);
   useEffect(()=>{
     if(!container.current)return;
-    const m=new maplibregl.Map({container:container.current,style:"https://tiles.openfreemap.org/styles/positron",center:[-74.3,4.6],zoom:4.4});
+    const m=createLeafletMap(container.current);
     map.current=m;
-    m.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
-    const markers:maplibregl.Marker[]=[];
-    const bounds=new maplibregl.LngLatBounds();
-    bases.forEach(b=>{bounds.extend([b.longitude,b.latitude]);markers.push(new maplibregl.Marker({color:"#315e54"}).setLngLat([b.longitude,b.latitude]).setPopup(new maplibregl.Popup().setText(`Base: ${b.name} · ${b.municipality}`)).addTo(m))});
-    priority.items.forEach(c=>{if(c.latitud!=null&&c.longitud!=null&&Number.isFinite(c.latitud)&&Number.isFinite(c.longitud)){bounds.extend([c.longitud,c.latitud]);markers.push(new maplibregl.Marker({color:"#b46d2c",scale:.8}).setLngLat([c.longitud,c.latitud]).setPopup(new maplibregl.Popup().setText(`${c.nom_mpio} (${c.cod_mpio}) · Prioridad estimada: ${(c.probability*100).toFixed(1)}%`)).addTo(m))}});
-    if(!bounds.isEmpty())m.fitBounds(bounds,{padding:60,maxZoom:9,duration:0});
-    return ()=>{markers.forEach(marker=>marker.remove());m.remove();map.current=null};
+    const bounds=L.latLngBounds([]);
+    bases.forEach(b=>{bounds.extend([b.latitude,b.longitude]);const text=document.createElement("span");text.textContent=`Base: ${b.name} · ${b.municipality}`;L.marker([b.latitude,b.longitude],{icon:baseMapIcon(),title:`Base: ${b.name}`}).bindPopup(text).addTo(m)});
+    priority.items.forEach(c=>{
+      if(c.latitud==null||c.longitud==null||!Number.isFinite(c.latitud)||!Number.isFinite(c.longitud))return;
+      bounds.extend([c.latitud,c.longitud]);
+      const text=document.createElement("span");
+      text.textContent=`${c.nom_mpio} (${c.cod_mpio}) · Prioridad estimada: ${(c.probability*100).toFixed(1)}%`;
+      const pin=document.createElement("span");
+      L.marker([c.latitud,c.longitud],{icon:destinationMapIcon(pin),title:`${c.nom_mpio}: prioridad estimada ${(c.probability*100).toFixed(1)}%`}).bindPopup(text).addTo(m);
+    });
+    if(bounds.isValid())m.fitBounds(bounds,{padding:[60,60],maxZoom:9});
+    return ()=>{m.remove();map.current=null};
   },[priority,bases]);
-  const error=useDepartmentOutline(map,department,request,false);
+  const error=useDepartmentOutline(map,department,request,priority,bases);
   const missing=priority.items.filter(c=>c.latitud==null||c.longitud==null||!Number.isFinite(c.latitud)||!Number.isFinite(c.longitud)).length;
   return <><div className="base-map" ref={container} role="region" aria-label="Mapa de bases seleccionadas y municipios con prioridad estimada; la tabla contiene las prioridades."/>
-    <p className="footnote">Verde: base seleccionada. Naranja: municipio con prioridad estimada; pulsa un punto para consultar su porcentaje. Los puntos son referencias, no asignaciones ni rutas.</p>
+    <p className="footnote">Cruz azul: base seleccionada. Pin rojo: municipio con prioridad estimada; selecciónalo para consultar su porcentaje. Los marcadores son referencias, no asignaciones ni rutas.</p>
     {missing>0&&<p className="footnote">{missing} municipios no aparecen en el mapa porque no tienen coordenadas válidas; puedes consultarlos en la tabla.</p>}
     {error&&<p role="status">{error}</p>}</>;
 }
 
 function PlanMap({plan,allocation,onSelect,request}:{plan:Journey;allocation:Allocation|undefined;onSelect:(key:string)=>void;request:Props["request"]}) {
   const container=useRef<HTMLDivElement>(null);
-  const map=useRef<maplibregl.Map|null>(null);
+  const map=useRef<L.Map|null>(null);
   const [retry,setRetry]=useState(0);
   const [routeResult,setRouteResult]=useState<{key:string;route?:RoadRoute;error?:string}|null>(null);
   const routeUrl=allocation&&(plan.id||plan.draft_token)?`/journeys/road-route?${new URLSearchParams({
@@ -59,24 +88,21 @@ function PlanMap({plan,allocation,onSelect,request}:{plan:Journey;allocation:All
   const route=routeState?.route;
   useEffect(()=>{
     if(!container.current)return;
-    const m=new maplibregl.Map({container:container.current,style:"https://tiles.openfreemap.org/styles/positron",center:[-74.3,4.6],zoom:4.4});
+    const m=createLeafletMap(container.current);
     map.current=m;
-    m.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
-    const markers:maplibregl.Marker[]=[];
-    plan.bases.forEach(b=>markers.push(new maplibregl.Marker({color:"#315e54"}).setLngLat([b.longitude,b.latitude]).setPopup(new maplibregl.Popup().setText(`Base: ${b.name}`)).addTo(m)));
+    plan.bases.forEach(b=>{const text=document.createElement("span");text.textContent=`Base: ${b.name}`;L.marker([b.latitude,b.longitude],{icon:baseMapIcon(),title:`Base: ${b.name}`}).bindPopup(text).addTo(m)});
     plan.selected.forEach(a=>{
       if(a.latitud==null||a.longitud==null)return;
       const marker=document.createElement("button");
       marker.type="button";
-      marker.className="journey-route-marker";
       marker.setAttribute("aria-label",`Mostrar ruta de ${a.base_name} a ${a.nom_mpio}`);
       marker.title=`${a.base_name} → ${a.nom_mpio}`;
       marker.onclick=()=>onSelect(allocationKey(a));
-      markers.push(new maplibregl.Marker({element:marker}).setLngLat([a.longitud,a.latitud]).addTo(m));
+      L.marker([a.latitud,a.longitud],{icon:destinationMapIcon(marker)}).addTo(m);
     });
     const points:[number,number][]=[...plan.bases.map(b=>[b.longitude,b.latitude] as [number,number]),...plan.selected.filter(a=>a.latitud!=null&&a.longitud!=null).map(a=>[a.longitud!,a.latitud!] as [number,number])];
-    if(points.length){const bounds=new maplibregl.LngLatBounds();points.forEach(p=>bounds.extend(p));m.fitBounds(bounds,{padding:60,maxZoom:9,duration:0})}
-    return ()=>{markers.forEach(marker=>marker.remove());m.remove();map.current=null};
+    if(points.length){const bounds=L.latLngBounds(points.map(([lon,lat])=>[lat,lon]));if(bounds.isValid())m.fitBounds(bounds,{padding:[60,60],maxZoom:9})}
+    return ()=>{m.remove();map.current=null};
   },[plan,onSelect]);
   useEffect(()=>{
     if(!routeUrl)return;
@@ -95,27 +121,13 @@ function PlanMap({plan,allocation,onSelect,request}:{plan:Journey;allocation:All
   useEffect(()=>{
     const m=map.current;
     if(!route||!m)return;
-    const draw=()=>{
-      if(m.getSource("journey-road-route"))return;
-      m.addSource("journey-road-route",{type:"geojson",data:{type:"Feature",geometry:route.geometry,properties:{}}});
-      m.addLayer({id:"journey-road-casing",type:"line",source:"journey-road-route",layout:{"line-join":"round","line-cap":"round"},paint:{"line-color":"#fff","line-width":8}});
-      m.addLayer({id:"journey-road-line",type:"line",source:"journey-road-route",layout:{"line-join":"round","line-cap":"round"},paint:{"line-color":"#237653","line-width":5}});
-      const bounds=new maplibregl.LngLatBounds();
-      route.geometry.coordinates.forEach(point=>bounds.extend(point));
-      m.fitBounds(bounds,{padding:50,maxZoom:13,duration:0});
-    }
-    if(m.isStyleLoaded())draw();
-    else {m.once("load",draw);m.once("idle",draw)}
-    return ()=>{
-      m.off("load",draw);
-      m.off("idle",draw);
-      if(map.current!==m)return;
-      if(m.getLayer("journey-road-line"))m.removeLayer("journey-road-line");
-      if(m.getLayer("journey-road-casing"))m.removeLayer("journey-road-casing");
-      if(m.getSource("journey-road-route"))m.removeSource("journey-road-route");
-    };
-  },[plan,route]);
-  const error=useDepartmentOutline(map,plan.parameters.department,request,false);
+    const points:L.LatLngExpression[]=route.geometry.coordinates.map(([lon,lat])=>[lat,lon]);
+    const casing=L.polyline(points,{color:"#fff",weight:8}).addTo(m);
+    const line=L.polyline(points,{color:"#237653",weight:5}).addTo(m);
+    if(line.getBounds().isValid())m.fitBounds(line.getBounds(),{padding:[50,50],maxZoom:13});
+    return ()=>{casing.remove();line.remove()};
+  },[plan,route,onSelect]);
+  const error=useDepartmentOutline(map,plan.parameters.department,request,plan,onSelect);
   return <>
     {allocation&&<div className="lab-actions">
       <strong>{allocation.base_name} → {allocation.nom_mpio}</strong>
@@ -134,8 +146,8 @@ function PlanMap({plan,allocation,onSelect,request}:{plan:Journey;allocation:All
     <div className="base-map" ref={container} role="region" aria-label="Mapa de bases, municipios asignados y ruta vial cuando está disponible."/>
     <div className="journey-map-legend" aria-label="Referencias del mapa">
       <div className="journey-legend-items">
-        <span><i className="journey-legend-dot journey-legend-base" aria-hidden="true"/>Base operativa</span>
-        <span><i className="journey-legend-dot journey-legend-destination" aria-hidden="true"/>Municipio asignado</span>
+        <span><i className="territory-base-marker" aria-hidden="true"/>Base operativa</span>
+        <span><i className="journey-priority-pin" aria-hidden="true"><svg viewBox="0 0 32 44"><path d="M16 1C7.7 1 1 7.7 1 16c0 10.2 15 26 15 26s15-15.8 15-26C31 7.7 24.3 1 16 1z" fill="currentColor" stroke="white" strokeWidth="1.5"/><circle cx="16" cy="16" r="6.4" fill="white"/></svg></i>Municipio asignado</span>
         <span><i className="journey-legend-line" aria-hidden="true"/>Ruta vial estimada</span>
       </div>
       <p>La visualización consulta OSRM con las coordenadas de ambos puntos. No confirma la transitabilidad ni el lugar exacto de atención.</p>
@@ -232,8 +244,9 @@ export default function Journeys({request,json,onBases}:Props) {
       <div className="lab-heading"><h2>Bases y brigadas</h2><p>Indica la disponibilidad para esta jornada; registrar una base no implica disponibilidad.</p></div>
       {!bases.length?<div className="info-box"><p>No hay bases registradas. <button type="button" onClick={onBases}>Registrar una base</button></p></div>:
         <div className="journey-bases">{bases.map(b=><div className={`journey-base${capacity[b.id]!==undefined?" is-selected":""}`} key={b.id}>
-          <label className="journey-base-choice"><input type="checkbox" checked={capacity[b.id]!==undefined} onChange={e=>setCapacity(old=>{const next={...old};if(e.target.checked)next[b.id]="1";else delete next[b.id];return next})}/><span><strong>{b.name}</strong><small>{b.municipality}, {b.department} · {b.geo_status==="VALIDADA"?"Ubicación validada":"Ubicación pendiente de revisión"}</small></span></label>
-          {capacity[b.id]!==undefined&&<label>Brigadas<input aria-label={`Brigadas de ${b.name}`} type="number" required min="1" max="100" step="1" value={capacity[b.id]} onChange={e=>setCapacity({...capacity,[b.id]:e.target.value})}/></label>}
+          <label className="journey-base-choice"><input type="checkbox" checked={capacity[b.id]!==undefined} onChange={e=>setCapacity(old=>{const next={...old};if(e.target.checked)next[b.id]="1";else delete next[b.id];return next})}/><span className="journey-base-info"><strong>{b.name}</strong><small>{b.municipality}, {b.department}</small></span></label>
+          <span className={`journey-base-status ${b.geo_status==="VALIDADA"?"is-valid":"is-pending"}`}>{b.geo_status==="VALIDADA"?"Ubicación validada":"Ubicación pendiente de revisión"}</span>
+          {capacity[b.id]!==undefined&&<label className="journey-base-capacity">Brigadas<input aria-label={`Brigadas de ${b.name}`} type="number" required min="1" max="100" step="1" value={capacity[b.id]} onChange={e=>setCapacity({...capacity,[b.id]:e.target.value})}/></label>}
         </div>)}</div>}
       <p className="footnote">Revisa las bases pendientes antes de usarlas; la aplicación no confirma su disponibilidad ni habilitación sanitaria.</p>
       <button className="primary" disabled={busy||!bases.length}>{busy?"Consultando…":"Consultar prioridades"}</button>
