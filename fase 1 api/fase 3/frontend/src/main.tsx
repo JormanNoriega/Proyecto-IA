@@ -42,7 +42,7 @@ const departmentNames:Record<string,string> = {
 };
 const departmentName = (code:string) => departmentNames[code] ?? `Código ${code}`;
 
-function MapView({items, allItems, selected, onSelect, plan, department, bases, showPoints, facilities}: {items:Municipality[];allItems:Municipality[];selected:Municipality|null;onSelect:(m:Municipality)=>void;plan:Plan|null;department:string;bases:MapBase[];showPoints:boolean;facilities:HealthFacility[]}) {
+function MapView({allItems, selected, onSelect, department, bases, facilities}: {allItems:Municipality[];selected:Municipality|null;onSelect:(m:Municipality)=>void;department:string;bases:MapBase[];facilities:HealthFacility[]}) {
   const container = useRef<HTMLDivElement>(null); const map = useRef<L.Map|null>(null);
   const [mapStatus,setMapStatus] = useState<"ready"|"unavailable">("ready");
   const [outlineError,setOutlineError]=useState("");
@@ -126,20 +126,6 @@ function MapView({items, allItems, selected, onSelect, plan, department, bases, 
       });
     return ()=>markers.forEach(marker=>marker.remove());
   },[bases,facilities]);
-  useEffect(() => {
-    const m=map.current;if (!m) return;
-    const markers:L.Marker[]=[];
-    const valid=showPoints?items.filter(item=>item.latitud != null && item.longitud != null && Number.isFinite(item.latitud) && Number.isFinite(item.longitud) && Math.abs(item.latitud)<=90 && Math.abs(item.longitud)<=180):[];
-    valid.forEach(item => {
-      const el=document.createElement("button");
-      el.className=`map-marker ${selected?.cod_mpio===item.cod_mpio?"is-selected":""} ${plan?.selected.some(x=>x.cod_mpio===item.cod_mpio)?"is-planned":""}`;
-      el.style.setProperty("--strength", String(Math.max(.3,item.probability)));
-      el.setAttribute("aria-label",`${item.nom_mpio}: ${pct(item.probability)}`);
-      el.onclick=()=>onSelect(item);
-      markers.push(L.marker([item.latitud!,item.longitud!],{icon:L.divIcon({className:"",html:el,iconSize:[24,24]})}).addTo(m));
-    });
-    return () => {markers.forEach(marker=>marker.remove())};
-  }, [items, selected, plan, showPoints]);
   return <><div className="map" ref={container} aria-label="Mapa de municipios. La tabla presenta los mismos resultados." />
     {outlineError&&<div className="map-notice map-notice-error" role="status">{outlineError}</div>}
     {municipalityOutlineError&&<div className="map-notice map-notice-error" role="status">{municipalityOutlineError}</div>}
@@ -193,7 +179,7 @@ function App(){
   const [user,setUser]=useState<User|null>(null); const [checking,setChecking]=useState(true);
   const [page,setPage]=useState("mapa"); const [menu,setMenu]=useState(false);
   const [items,setItems]=useState<Municipality[]>([]); const [selected,setSelected]=useState<Municipality|null>(null);
-  const [search,setSearch]=useState(""); const [priorityFilter,setPriorityFilter]=useState("all"); const [hubFilter,setHubFilter]=useState("all"); const [showPoints,setShowPoints]=useState(false);
+  const [search,setSearch]=useState(""); const [priorityFilter,setPriorityFilter]=useState("all"); const [hubFilter,setHubFilter]=useState("all");
   const [mapBases,setMapBases]=useState<MapBase[]>([]); const [mapBasesError,setMapBasesError]=useState("");
   const [department,setDepartment]=useState("20"); const [year,setYear]=useState(2021);
   const [showFacilities,setShowFacilities]=useState(true);
@@ -204,7 +190,7 @@ function App(){
   const [catalog,setCatalog]=useState<{departments:string[];years:number[]}>({departments:["20"],years:[2021]});
   const [operationalCatalog,setOperationalCatalog]=useState<{departments:string[];years:number[]}>({departments:[],years:[]});
   const [dataSource,setDataSource]=useState<"historico"|"operativo">("historico");
-  const [error,setError]=useState(""); const [loading,setLoading]=useState(false); const [plan,setPlan]=useState<Plan|null>(null);
+  const [error,setError]=useState(""); const [loading,setLoading]=useState(false); const [,setPlan]=useState<Plan|null>(null);
   const [modelName,setModelName]=useState("Modelo fase 2"); const [revision,setRevision]=useState(0);
   const [brigades,setBrigades]=useState(4); const [distance,setDistance]=useState(350); const [minimum,setMinimum]=useState(0);
   const [newUser,setNewUser]=useState({username:"",password:"",role:"operador"}); const [message,setMessage]=useState("");
@@ -278,9 +264,9 @@ function App(){
           <section className="workspace">
             <div className="section-top"><div><h2>Explorador territorial</h2><p>Pasa el cursor por un municipio para identificarlo y haz clic para fijar su selección. También puedes usar la lista.</p></div><div className="filters"><label><span>Datos</span><select value={dataSource} onChange={e=>{const source=e.target.value as "historico"|"operativo";setDataSource(source);const c=source==="operativo"?operationalCatalog:catalog;if(c.years.length)setYear(c.years[0]);if(c.departments.length&&!c.departments.includes(department))setDepartment(c.departments[0])}}><option value="historico">Históricos del modelo</option><option value="operativo">Operativos declarados</option></select></label><label><span>Departamento</span><select value={department} onChange={e=>setDepartment(e.target.value)}>{(dataSource==="operativo"?operationalCatalog:catalog).departments.map(d=><option key={d} value={d}>{departmentName(d)}</option>)}</select></label><label><span>Año</span><select value={year} onChange={e=>setYear(+e.target.value)}>{(dataSource==="operativo"?operationalCatalog:catalog).years.map(y=><option key={y}>{y}</option>)}</select></label></div></div>
             {dataSource==="operativo"&&<p className="footnote">Datos declarados completos · estimaciones exploratorias no validadas temporalmente. Los registros incompletos no reciben puntuación. No se mezclan con el histórico.</p>}
-            <div className="map-options"><label><input type="checkbox" checked={showPoints} onChange={e=>setShowPoints(e.target.checked)}/> Mostrar puntos municipales</label><label><input type="checkbox" checked={showFacilities} onChange={e=>setShowFacilities(e.target.checked)}/> Mostrar establecimientos de salud</label>{showFacilities&&<button type="button" className="secondary" onClick={()=>{forceFacilityRefresh.current=true;setFacilityRefresh(n=>n+1)}}>Actualizar establecimientos</button>}<span className="territory-marker-legend"><span><i className="territory-base-marker" aria-hidden="true"/>Base registrada</span><span><i className="territory-facility-marker" aria-hidden="true">✚</i>Establecimiento de OpenStreetMap sin registrar</span></span></div>
+            <div className="map-options"><label><input type="checkbox" checked={showFacilities} onChange={e=>setShowFacilities(e.target.checked)}/> Mostrar establecimientos de salud</label>{showFacilities&&<button type="button" className="secondary" onClick={()=>{forceFacilityRefresh.current=true;setFacilityRefresh(n=>n+1)}}>Actualizar establecimientos</button>}<span className="territory-marker-legend"><span><i className="territory-base-marker" aria-hidden="true"/>Base registrada</span><span><i className="territory-facility-marker" aria-hidden="true">✚</i>Establecimiento de OpenStreetMap sin registrar</span></span></div>
             {showFacilities&&facilityStatus&&<p className="facility-status" role="status">{facilityStatus}</p>}
-            <div className="explorer"><div className="map-wrap"><MapView items={filteredItems} allItems={items} selected={selected} onSelect={setSelected} plan={plan} department={department} bases={mapBases} showPoints={showPoints} facilities={showFacilities?facilities:[]}/><div className="map-label"><span className="live-dot"/> VISTA GEOGRÁFICA <small>✚ bases{showPoints?" · puntos municipales filtrados":""}</small></div>{showPoints&&<div className="legend"><span>Prioridad estimada</span><i className="dot low"/><small>Menor</small><i className="dot mid"/><i className="dot high"/><small>Mayor</small></div>}</div>
+            <div className="explorer"><div className="map-wrap"><MapView allItems={items} selected={selected} onSelect={setSelected} department={department} bases={mapBases} facilities={showFacilities?facilities:[]}/><div className="map-label"><span className="live-dot"/> VISTA GEOGRÁFICA <small>✚ bases y establecimientos de salud</small></div></div>
               <div className="detail"><div className="detail-head"><span>DETALLE MUNICIPAL</span><MapPinned size={17}/></div>{selected?<><h3>{selected.nom_mpio}</h3><p className="subtle">Código {selected.cod_mpio} · {selected.a_o}</p><div className="score"><span>Probabilidad estimada de prioridad alta</span><div><strong>{pct(selected.probability)}</strong><span className="tag">{selected.es_hub===1?"HUB":selected.probability>=.5?"ALTA":"REGULAR"}</span></div><div className="bar"><span style={{width:`${selected.probability*100}%`}}/></div><small>Salida del modelo, no diagnóstico clínico.</small></div><dl><div><dt>Población</dt><dd>{num(selected.poblacion)}</dd></div><div><dt>Rural disperso</dt><dd>{selected.pct_rural_disperso==null?"—":`${num(selected.pct_rural_disperso)}%`}</dd></div><div><dt>NBI rural</dt><dd>{selected.nbi_rural==null?"—":`${num(selected.nbi_rural)}%`}</dd></div><div><dt>Resguardos</dt><dd>{num(selected.n_resguardos)}</dd></div></dl>{selected.es_hub===1&&<p className="note">Municipio identificado como hub en los datos históricos; puede participar en la jornada multibase.</p>}</>:<p className="subtle">Selecciona un municipio de la lista para consultar su información.</p>}</div>
             </div>
             {dataSource==="operativo"&&selected&&<p className="footnote">Registro seleccionado: {selected.nom_mpio} · Fuente declarada: {selected.fuente} · Referencia: {selected.fecha_referencia}. La clasificación de hub no se determina con este registro.</p>}
@@ -294,7 +280,7 @@ function App(){
             </div>
             {selected&&!filteredItems.some(m=>m.cod_mpio===selected.cod_mpio)&&<p className="filter-selection-note">La selección actual ({selected.nom_mpio}) está fuera de los filtros de la lista.</p>}
             <div className="table-wrap"><table><thead><tr><th>Municipio</th><th>Población</th><th>Rural disperso</th><th>Probabilidad</th><th>Estado</th></tr></thead><tbody>{filteredItems.map(m=><tr key={m.cod_mpio} tabIndex={0} onClick={()=>setSelected(m)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setSelected(m)}}} className={selected?.cod_mpio===m.cod_mpio?"selected-row":""}><td><strong>{m.nom_mpio}</strong><small>{m.cod_mpio}</small></td><td>{num(m.poblacion)}</td><td>{m.pct_rural_disperso==null?"—":`${num(m.pct_rural_disperso)}%`}</td><td><strong>{pct(m.probability)}</strong></td><td><span className="table-tag">{m.es_hub===1?"Hub":m.probability>=.5?"Prioridad alta":"Regular"}</span></td></tr>)}</tbody></table>{!loading&&!filteredItems.length&&<p className="empty">{items.length?"Ningún municipio coincide con los filtros. Prueba a modificarlos o limpiarlos.":"No se encontraron datos para este departamento y año."}</p>}</div>
-          </section><p className="footnote">Las probabilidades no están calibradas. Los puntos son coordenadas municipales y el contorno es una referencia geoestadística simplificada del DANE.</p>
+          </section><p className="footnote">Las probabilidades no están calibradas. Los contornos son una referencia geoestadística simplificada del DANE.</p>
           {user.role==="admin"&&<TerritorialRecords department={department}/>}
         </>}
         {page==="laboratorio"&&user.role==="admin"&&<Laboratory request={request} json={json} onPublished={()=>setRevision(x=>x+1)}/>}

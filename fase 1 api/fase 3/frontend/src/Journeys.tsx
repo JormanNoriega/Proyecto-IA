@@ -24,6 +24,17 @@ type Journey = {id?:number; draft_token?:string; manually_reviewed?:boolean; par
 type Priority = {items:Candidate[]; year:number; model:string; warning:string; notice:string; candidates_hash:string; missing:{code:string;name:string}[]};
 type Props = {request:(path:string, options?:RequestInit)=>Promise<any>; json:(body:unknown)=>RequestInit; onBases:()=>void};
 
+const pinSvg='<svg viewBox="0 0 32 44" aria-hidden="true"><path d="M16 1C7.7 1 1 7.7 1 16c0 10.2 15 26 15 26s15-15.8 15-26C31 7.7 24.3 1 16 1z" fill="currentColor" stroke="white" stroke-width="1.5"/><circle cx="16" cy="16" r="6.4" fill="white"/></svg>';
+function baseMapIcon() {
+  const icon=document.createElement("span");icon.className="territory-base-marker";
+  return L.divIcon({className:"",html:icon,iconSize:[27,27],iconAnchor:[13,13]});
+}
+function destinationMapIcon(element:HTMLElement) {
+  element.className="journey-priority-pin";
+  element.innerHTML=pinSvg;
+  return L.divIcon({className:"",html:element,iconSize:[28,39],iconAnchor:[14,38]});
+}
+
 function JourneyRanking({title,description,items}:{title:string;description:string;items:Candidate[]}) {
   return <section className="journey-ranking">
     <h4>{title} <span>{items.length}</span></h4>
@@ -44,15 +55,22 @@ function PriorityMap({priority,bases,department,request}:{priority:Priority;base
     const m=createLeafletMap(container.current);
     map.current=m;
     const bounds=L.latLngBounds([]);
-    bases.forEach(b=>{bounds.extend([b.latitude,b.longitude]);const text=document.createElement("span");text.textContent=`Base: ${b.name} · ${b.municipality}`;L.circleMarker([b.latitude,b.longitude],{color:"#315e54",radius:7,fillOpacity:1}).bindPopup(text).addTo(m)});
-    priority.items.forEach(c=>{if(c.latitud!=null&&c.longitud!=null&&Number.isFinite(c.latitud)&&Number.isFinite(c.longitud)){bounds.extend([c.latitud,c.longitud]);const text=document.createElement("span");text.textContent=`${c.nom_mpio} (${c.cod_mpio}) · Prioridad estimada: ${(c.probability*100).toFixed(1)}%`;L.circleMarker([c.latitud,c.longitud],{color:"#b46d2c",radius:6,fillOpacity:1}).bindPopup(text).addTo(m)}});
+    bases.forEach(b=>{bounds.extend([b.latitude,b.longitude]);const text=document.createElement("span");text.textContent=`Base: ${b.name} · ${b.municipality}`;L.marker([b.latitude,b.longitude],{icon:baseMapIcon(),title:`Base: ${b.name}`}).bindPopup(text).addTo(m)});
+    priority.items.forEach(c=>{
+      if(c.latitud==null||c.longitud==null||!Number.isFinite(c.latitud)||!Number.isFinite(c.longitud))return;
+      bounds.extend([c.latitud,c.longitud]);
+      const text=document.createElement("span");
+      text.textContent=`${c.nom_mpio} (${c.cod_mpio}) · Prioridad estimada: ${(c.probability*100).toFixed(1)}%`;
+      const pin=document.createElement("span");
+      L.marker([c.latitud,c.longitud],{icon:destinationMapIcon(pin),title:`${c.nom_mpio}: prioridad estimada ${(c.probability*100).toFixed(1)}%`}).bindPopup(text).addTo(m);
+    });
     if(bounds.isValid())m.fitBounds(bounds,{padding:[60,60],maxZoom:9});
     return ()=>{m.remove();map.current=null};
   },[priority,bases]);
   const error=useDepartmentOutline(map,department,request,priority,bases);
   const missing=priority.items.filter(c=>c.latitud==null||c.longitud==null||!Number.isFinite(c.latitud)||!Number.isFinite(c.longitud)).length;
   return <><div className="base-map" ref={container} role="region" aria-label="Mapa de bases seleccionadas y municipios con prioridad estimada; la tabla contiene las prioridades."/>
-    <p className="footnote">Verde: base seleccionada. Naranja: municipio con prioridad estimada; pulsa un punto para consultar su porcentaje. Los puntos son referencias, no asignaciones ni rutas.</p>
+    <p className="footnote">Cruz azul: base seleccionada. Pin rojo: municipio con prioridad estimada; selecciónalo para consultar su porcentaje. Los marcadores son referencias, no asignaciones ni rutas.</p>
     {missing>0&&<p className="footnote">{missing} municipios no aparecen en el mapa porque no tienen coordenadas válidas; puedes consultarlos en la tabla.</p>}
     {error&&<p role="status">{error}</p>}</>;
 }
@@ -72,16 +90,15 @@ function PlanMap({plan,allocation,onSelect,request}:{plan:Journey;allocation:All
     if(!container.current)return;
     const m=createLeafletMap(container.current);
     map.current=m;
-    plan.bases.forEach(b=>{const text=document.createElement("span");text.textContent=`Base: ${b.name}`;L.circleMarker([b.latitude,b.longitude],{color:"#315e54",radius:7,fillOpacity:1}).bindPopup(text).addTo(m)});
+    plan.bases.forEach(b=>{const text=document.createElement("span");text.textContent=`Base: ${b.name}`;L.marker([b.latitude,b.longitude],{icon:baseMapIcon(),title:`Base: ${b.name}`}).bindPopup(text).addTo(m)});
     plan.selected.forEach(a=>{
       if(a.latitud==null||a.longitud==null)return;
       const marker=document.createElement("button");
       marker.type="button";
-      marker.className="journey-route-marker";
       marker.setAttribute("aria-label",`Mostrar ruta de ${a.base_name} a ${a.nom_mpio}`);
       marker.title=`${a.base_name} → ${a.nom_mpio}`;
       marker.onclick=()=>onSelect(allocationKey(a));
-      L.marker([a.latitud,a.longitud],{icon:L.divIcon({className:"",html:marker,iconSize:[24,24]})}).addTo(m);
+      L.marker([a.latitud,a.longitud],{icon:destinationMapIcon(marker)}).addTo(m);
     });
     const points:[number,number][]=[...plan.bases.map(b=>[b.longitude,b.latitude] as [number,number]),...plan.selected.filter(a=>a.latitud!=null&&a.longitud!=null).map(a=>[a.longitud!,a.latitud!] as [number,number])];
     if(points.length){const bounds=L.latLngBounds(points.map(([lon,lat])=>[lat,lon]));if(bounds.isValid())m.fitBounds(bounds,{padding:[60,60],maxZoom:9})}
@@ -129,8 +146,8 @@ function PlanMap({plan,allocation,onSelect,request}:{plan:Journey;allocation:All
     <div className="base-map" ref={container} role="region" aria-label="Mapa de bases, municipios asignados y ruta vial cuando está disponible."/>
     <div className="journey-map-legend" aria-label="Referencias del mapa">
       <div className="journey-legend-items">
-        <span><i className="journey-legend-dot journey-legend-base" aria-hidden="true"/>Base operativa</span>
-        <span><i className="journey-legend-dot journey-legend-destination" aria-hidden="true"/>Municipio asignado</span>
+        <span><i className="territory-base-marker" aria-hidden="true"/>Base operativa</span>
+        <span><i className="journey-priority-pin" aria-hidden="true"><svg viewBox="0 0 32 44"><path d="M16 1C7.7 1 1 7.7 1 16c0 10.2 15 26 15 26s15-15.8 15-26C31 7.7 24.3 1 16 1z" fill="currentColor" stroke="white" strokeWidth="1.5"/><circle cx="16" cy="16" r="6.4" fill="white"/></svg></i>Municipio asignado</span>
         <span><i className="journey-legend-line" aria-hidden="true"/>Ruta vial estimada</span>
       </div>
       <p>La visualización consulta OSRM con las coordenadas de ambos puntos. No confirma la transitabilidad ni el lugar exacto de atención.</p>
