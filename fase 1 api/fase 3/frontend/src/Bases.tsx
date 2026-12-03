@@ -100,7 +100,7 @@ export default function Bases({request, json}:{request:(path:string, options?:Re
       if(searchedDepartment!==departmentRef.current)return;
       setFacilities(data.items);
       const date=data.fetched_at?new Date(data.fetched_at).toLocaleString("es-CO"):"fecha desconocida";
-      setFacilityMessage(`${data.items.length} establecimientos encontrados${data.possibly_truncated?" (el resultado puede estar incompleto)":""}. ${data.cached?`No se pudo actualizar: mostrando copia guardada del ${date}, que puede estar desactualizada.`:`Consulta realizada el ${date}.`} Revisa su ubicación y disponibilidad; OpenStreetMap no es un registro oficial.`);
+      setFacilityMessage(`${data.items.length} establecimientos encontrados${data.possibly_truncated?" (el resultado puede estar incompleto)":""}. ${data.stale?`No se pudo actualizar: mostrando copia guardada del ${date}, que puede estar desactualizada.`:data.cached?`Copia local consultada el ${date}.`:`Consulta realizada el ${date}.`} Revisa su ubicación y disponibilidad; OpenStreetMap no es un registro oficial.`);
     } catch(e) {if(searchedDepartment===departmentRef.current)setFacilityMessage((e as Error).message)}
     finally {setSearchingFacilities(false)}
   }

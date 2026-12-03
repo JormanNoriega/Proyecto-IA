@@ -1,0 +1,129 @@
+- generic [ref=f9e3]:
+  - complementary [ref=f9e4]:
+    - generic [ref=f9e9]:
+      - strong [ref=f9e10]: territoriosalud
+      - generic [ref=f9e11]: Inteligencia territorial
+    - generic [ref=f9e12]: ESPACIO DE TRABAJO
+    - navigation "Navegación principal" [ref=f9e13]:
+      - button "Vista territorial" [ref=f9e14] [cursor=pointer]
+      - button "Consultar modelo" [ref=f9e22] [cursor=pointer]
+      - button "Planificar brigadas" [active] [ref=f9e25] [cursor=pointer]
+      - button "Bases operativas" [ref=f9e30] [cursor=pointer]
+      - generic [ref=f9e35]: ADMINISTRACIÓN
+      - button "Gestión de datos" [ref=f9e36] [cursor=pointer]
+      - button "Laboratorio IA" [ref=f9e41] [cursor=pointer]
+      - button "Usuarios" [ref=f9e44] [cursor=pointer]
+    - generic [ref=f9e50]:
+      - paragraph [ref=f9e55]:
+        - strong [ref=f9e56]: Apoyo a decisiones
+        - text: Los resultados requieren revisión humana.
+      - button "A agy Administrador IA" [ref=f9e57] [cursor=pointer]:
+        - generic [ref=f9e58]: A
+        - generic [ref=f9e59]:
+          - strong [ref=f9e60]: agy
+          - generic [ref=f9e61]: Administrador IA
+  - main [ref=f9e65]:
+    - generic [ref=f9e66]:
+      - generic [ref=f9e67]:
+        - text: Plataforma
+        - strong [ref=f9e70]: Planificar brigadas
+      - generic [ref=f9e71]: Sistema local
+    - generic [ref=f9e77]:
+      - generic [ref=f9e471]:
+        - generic [ref=f9e472]: PLANIFICACIÓN OPERATIVA
+        - heading "Planificar una jornada" [level=1] [ref=f9e474]
+        - paragraph [ref=f9e475]: Prepara recursos, consulta prioridades y revisa la propuesta antes de guardarla.
+      - generic "Progreso de la jornada" [ref=f9e476]:
+        - generic [ref=f9e477]: 1 · Jornada y recursos
+        - generic [ref=f9e478]: 2 · Prioridades y distancias
+        - generic [ref=f9e479]: 3 · Revisar y guardar
+      - generic [ref=f9e480]:
+        - generic [ref=f9e482]:
+          - heading "Jornada y recursos" [level=2] [ref=f9e483]
+          - paragraph [ref=f9e484]: Elige el departamento de destino, la fecha y una o varias bases.
+        - generic [ref=f9e485]:
+          - generic [ref=f9e486]:
+            - text: Fecha de la jornada
+            - textbox "Fecha de la jornada" [ref=f9e487]
+          - generic [ref=f9e488]:
+            - text: Departamento de destino
+            - combobox "Departamento de destino" [ref=f9e489]:
+              - option "AMAZONAS"
+              - option "ANTIOQUIA"
+              - option "ARAUCA"
+              - option "ARCHIPIÉLAGO DE SAN ANDRÉS, PROVIDENCIA Y SANTA CATALINA"
+              - option "ATLÁNTICO"
+              - option "BOGOTÁ, D.C."
+              - option "BOLÍVAR"
+              - option "BOYACÁ"
+              - option "CALDAS"
+              - option "CAQUETÁ"
+              - option "CASANARE"
+              - option "CAUCA"
+              - option "CESAR" [selected]
+              - option "CHOCÓ"
+              - option "CUNDINAMARCA"
+              - option "CÓRDOBA"
+              - option "GUAINÍA"
+              - option "GUAVIARE"
+              - option "HUILA"
+              - option "LA GUAJIRA"
+              - option "MAGDALENA"
+              - option "META"
+              - option "NARIÑO"
+              - option "NORTE DE SANTANDER"
+              - option "PUTUMAYO"
+              - option "QUINDÍO"
+              - option "RISARALDA"
+              - option "SANTANDER"
+              - option "SUCRE"
+              - option "TOLIMA"
+              - option "VALLE DEL CAUCA"
+              - option "VAUPÉS"
+              - option "VICHADA"
+          - generic [ref=f9e490]:
+            - text: Datos para prioridades
+            - combobox "Datos para prioridades" [ref=f9e491]:
+              - option "Históricos del modelo" [selected]
+              - option "Operativos declarados"
+        - generic [ref=f9e492]:
+          - heading "Bases y brigadas" [level=2] [ref=f9e493]
+          - paragraph [ref=f9e494]: Indica la disponibilidad para esta jornada; registrar una base no implica disponibilidad.
+        - generic [ref=f9e495]:
+          - generic [ref=f9e496]:
+            - generic [ref=f9e497] [cursor=pointer]:
+              - checkbox "CLÍNICA MÉDICOS ALTA COMPLEJIDAD DEL CARIBE VALLEDUPAR, CESAR" [ref=f9e498]
+              - generic [ref=f9e499]:
+                - strong [ref=f9e500]: CLÍNICA MÉDICOS ALTA COMPLEJIDAD DEL CARIBE
+                - generic [ref=f9e501]: VALLEDUPAR, CESAR
+            - generic [ref=f9e502]: Ubicación validada
+          - generic [ref=f9e503]:
+            - generic [ref=f9e504] [cursor=pointer]:
+              - checkbox "HOSPITALITO VALLEDUPAR, CESAR" [ref=f9e505]
+              - generic [ref=f9e506]:
+                - strong [ref=f9e507]: HOSPITALITO
+                - generic [ref=f9e508]: VALLEDUPAR, CESAR
+            - generic [ref=f9e509]: Ubicación validada
+          - generic [ref=f9e510]:
+            - generic [ref=f9e511] [cursor=pointer]:
+              - checkbox "HOSPITALITO V2 VALLEDUPAR, CESAR" [ref=f9e512]
+              - generic [ref=f9e513]:
+                - strong [ref=f9e514]: HOSPITALITO V2
+                - generic [ref=f9e515]: VALLEDUPAR, CESAR
+            - generic [ref=f9e516]: Ubicación validada
+        - paragraph [ref=f9e517]: Revisa las bases pendientes antes de usarlas; la aplicación no confirma su disponibilidad ni habilitación sanitaria.
+        - button "Consultar prioridades" [ref=f9e518] [cursor=pointer]
+      - generic [ref=f9e519]:
+        - heading "Planes guardados" [level=2] [ref=f9e520]
+        - paragraph [ref=f9e521]: Consulta las instantáneas guardadas previamente.
+        - generic [ref=f9e522]:
+          - generic [ref=f9e523]:
+            - generic [ref=f9e524]:
+              - strong [ref=f9e525]: "Plan #2 · 2026-11-28"
+              - generic [ref=f9e526]: Datos 2021 · Haversine · 1 asignaciones
+            - button "Ver plan" [ref=f9e527] [cursor=pointer]
+          - generic [ref=f9e528]:
+            - generic [ref=f9e529]:
+              - strong [ref=f9e530]: "Plan #1 · 2026-11-28"
+              - generic [ref=f9e531]: Datos 2021 · Haversine · 1 asignaciones
+            - button "Ver plan" [ref=f9e532] [cursor=pointer]

@@ -1,0 +1,454 @@
+- generic [ref=e33]:
+  - complementary [ref=e34]:
+    - generic [ref=e39]:
+      - strong [ref=e40]: territoriosalud
+      - generic [ref=e41]: Inteligencia territorial
+    - generic [ref=e42]: ESPACIO DE TRABAJO
+    - navigation "Navegación principal" [ref=e43]:
+      - button "Vista territorial" [ref=e44] [cursor=pointer]
+      - button "Consultar modelo" [ref=e52] [cursor=pointer]
+      - button "Planificar brigadas" [ref=e55] [cursor=pointer]
+      - button "Bases operativas" [ref=e60] [cursor=pointer]
+      - generic [ref=e65]: ADMINISTRACIÓN
+      - button "Gestión de datos" [ref=e66] [cursor=pointer]
+      - button "Laboratorio IA" [ref=e71] [cursor=pointer]
+      - button "Usuarios" [ref=e74] [cursor=pointer]
+    - generic [ref=e80]:
+      - paragraph [ref=e85]:
+        - strong [ref=e86]: Apoyo a decisiones
+        - text: Los resultados requieren revisión humana.
+      - button "A agy Administrador IA" [ref=e87] [cursor=pointer]:
+        - generic [ref=e88]: A
+        - generic [ref=e89]:
+          - strong [ref=e90]: agy
+          - generic [ref=e91]: Administrador IA
+  - main [ref=e95]:
+    - generic [ref=e96]:
+      - generic [ref=e97]:
+        - text: Plataforma
+        - strong [ref=e100]: Vista territorial
+      - generic [ref=e101]: Sistema local
+    - generic [ref=e107]:
+      - generic [ref=e25765]:
+        - generic [ref=e25766]:
+          - generic [ref=e25767]: PANORAMA TERRITORIAL
+          - heading "Decisiones que llegan más lejos." [level=1] [ref=e25769]
+          - paragraph [ref=e25770]: Explora la prioridad estimada y encuentra dónde orientar tus brigadas.
+        - button "Planificar brigadas" [ref=e25771] [cursor=pointer]
+      - generic [ref=e25773]:
+        - generic [ref=e25774]:
+          - generic [ref=e25775]: Municipios analizados
+          - strong [ref=e25776]: "25"
+          - generic [ref=e25777]: En el filtro seleccionado
+        - generic [ref=e25778]:
+          - generic [ref=e25779]: Prioridad alta estimada
+          - strong [ref=e25780]: "5"
+          - generic [ref=e25781]: Umbral de referencia ≥ 50%
+        - generic [ref=e25782]:
+          - generic [ref=e25783]: Probabilidad promedio
+          - strong [ref=e25784]: 29.5%
+          - generic [ref=e25785]: Salida del modelo activo
+        - generic [ref=e25786]:
+          - generic [ref=e25787]: FUENTE DE ANÁLISIS
+          - strong [ref=e25788]: HistGradientBoosting · fase 2
+          - generic [ref=e25789]: Datos de referencia · 2021
+      - generic [ref=e25790]:
+        - generic [ref=e25791]:
+          - generic [ref=e25792]:
+            - heading "Explorador territorial" [level=2] [ref=e25793]
+            - paragraph [ref=e25794]: Pasa el cursor por un municipio para identificarlo y haz clic para fijar su selección. También puedes usar la lista.
+          - generic [ref=e25795]:
+            - generic [ref=e25796]:
+              - generic [ref=e25797]: Datos
+              - combobox "Datos" [ref=e25798]:
+                - option "Históricos del modelo" [selected]
+                - option "Operativos declarados"
+            - generic [ref=e25799]:
+              - generic [ref=e25800]: Departamento
+              - combobox "Departamento" [ref=e25801]:
+                - option "Antioquia"
+                - option "Atlántico"
+                - option "Bogotá D. C."
+                - option "Bolívar"
+                - option "Boyacá"
+                - option "Caldas"
+                - option "Caquetá"
+                - option "Cauca"
+                - option "Cesar" [selected]
+                - option "Córdoba"
+                - option "Cundinamarca"
+                - option "Chocó"
+                - option "Huila"
+                - option "La Guajira"
+                - option "Magdalena"
+                - option "Meta"
+                - option "Nariño"
+                - option "Norte de Santander"
+                - option "Quindío"
+                - option "Risaralda"
+                - option "Santander"
+                - option "Sucre"
+                - option "Tolima"
+                - option "Valle del Cauca"
+                - option "Arauca"
+                - option "Casanare"
+                - option "Putumayo"
+                - option "San Andrés y Providencia"
+                - option "Amazonas"
+                - option "Guainía"
+                - option "Guaviare"
+                - option "Vaupés"
+                - option "Vichada"
+            - generic [ref=e25802]:
+              - generic [ref=e25803]: Año
+              - combobox "Año" [ref=e25804]:
+                - option "2021" [selected]
+                - option "2020"
+                - option "2019"
+                - option "2018"
+                - option "2017"
+        - generic [ref=e25805]:
+          - generic [ref=e25806]:
+            - checkbox "Mostrar puntos municipales" [ref=e25807]
+            - text: Mostrar puntos municipales
+          - generic [ref=e25808]: Las bases permanecen visibles en el mapa.
+        - generic [ref=e25809]:
+          - generic [ref=e25810]:
+            - generic "Mapa de municipios. La tabla presenta los mismos resultados." [ref=e25811]:
+              - generic:
+                - generic:
+                  - img:
+                    - generic:
+                      - generic [ref=e25812] [cursor=pointer]
+                      - generic [ref=e25813] [cursor=pointer]
+                      - generic [ref=e25814] [cursor=pointer]
+                      - generic [ref=e25815] [cursor=pointer]
+                      - generic [ref=e25816] [cursor=pointer]
+                      - generic [ref=e25817] [cursor=pointer]
+                      - generic [ref=e25818] [cursor=pointer]
+                      - generic [ref=e25819] [cursor=pointer]
+                      - generic [ref=e25820] [cursor=pointer]
+                      - generic [ref=e25821] [cursor=pointer]
+                      - generic [ref=e25822] [cursor=pointer]
+                      - generic [ref=e25823] [cursor=pointer]
+                      - generic [ref=e25824] [cursor=pointer]
+                      - generic [ref=e25825] [cursor=pointer]
+                      - generic [ref=e25826] [cursor=pointer]
+                      - generic [ref=e25827] [cursor=pointer]
+                      - generic [ref=e25828] [cursor=pointer]
+                      - generic [ref=e25829] [cursor=pointer]
+                      - generic [ref=e25830] [cursor=pointer]
+                      - generic [ref=e25831] [cursor=pointer]
+                      - generic [ref=e25832] [cursor=pointer]
+                      - generic [ref=e25833] [cursor=pointer]
+                      - generic [ref=e25834] [cursor=pointer]
+                      - generic [ref=e25835] [cursor=pointer]
+                      - generic [ref=e25836] [cursor=pointer]
+                - generic:
+                  - button [ref=e25837] [cursor=pointer]:
+                    - button "Base HOSPITALITO, VALLEDUPAR, CESAR. Ubicación validada" [ref=e25838]
+                  - button [ref=e25839] [cursor=pointer]:
+                    - button "Base HOSPITALITO V2, VALLEDUPAR, CESAR. Ubicación validada" [ref=e25840]
+              - generic:
+                - generic [ref=e25841]:
+                  - button "Zoom in" [ref=e25842] [cursor=pointer]: +
+                  - button "Zoom out" [ref=e25843] [cursor=pointer]: −
+                - generic [ref=e25844]:
+                  - link "Leaflet" [ref=e25845] [cursor=pointer]:
+                    - /url: https://leafletjs.com
+                  - text: "| ©"
+                  - link "OpenStreetMap" [ref=e25850] [cursor=pointer]:
+                    - /url: https://www.openstreetmap.org/copyright
+                  - text: contributors
+            - generic [ref=e25851]:
+              - text: VISTA GEOGRÁFICA
+              - generic [ref=e25853]: ✚ bases
+          - generic [ref=e25854]:
+            - generic [ref=e25855]: DETALLE MUNICIPAL
+            - heading "ASTREA" [level=3] [ref=e26119]
+            - paragraph [ref=e26120]: Código 20032 · 2021
+            - generic [ref=e26121]:
+              - generic [ref=e26122]: Probabilidad estimada de prioridad alta
+              - generic [ref=e26123]:
+                - strong [ref=e26124]: 90.9%
+                - generic [ref=e26125]: ALTA
+              - generic [ref=e26128]: Salida del modelo, no diagnóstico clínico.
+            - generic [ref=e26129]:
+              - generic [ref=e26130]:
+                - term [ref=e26131]: Población
+                - definition [ref=e26132]: "21.682"
+              - generic [ref=e26133]:
+                - term [ref=e26134]: Rural disperso
+                - definition [ref=e26135]: 47,5%
+              - generic [ref=e26136]:
+                - term [ref=e26137]: NBI rural
+                - definition [ref=e26138]: 37,5%
+              - generic [ref=e26139]:
+                - term [ref=e26140]: Resguardos
+                - definition [ref=e26141]: "0"
+        - group [ref=e25862]:
+          - generic "Bases registradas en todos los departamentos (2)" [ref=e25863] [cursor=pointer]
+        - generic [ref=e25864]:
+          - generic [ref=e25865]:
+            - heading "Municipios del territorio" [level=3] [ref=e25866]
+            - paragraph [ref=e25867]: Selecciona un municipio · ordenados por probabilidad estimada
+          - generic [ref=e25868]: 25 de 25 resultados
+        - generic [ref=e25869]:
+          - generic [ref=e25870]:
+            - text: Buscar municipio o código
+            - searchbox "Buscar municipio o código" [ref=e25871]
+          - generic [ref=e25872]:
+            - text: Prioridad estimada
+            - combobox "Prioridad estimada" [ref=e25873]:
+              - option "Todas" [selected]
+              - option "Desde 50%"
+              - option "Menor de 50%"
+          - generic [ref=e25874]:
+            - text: Hub histórico
+            - combobox "Hub histórico" [ref=e25875]:
+              - option "Todos" [selected]
+              - option "Identificados como hub"
+              - option "No identificados como hub"
+          - button "Limpiar filtros" [ref=e25876] [cursor=pointer]
+        - table [ref=e25878]:
+          - rowgroup [ref=e25879]:
+            - row [ref=e25880]:
+              - columnheader "Municipio" [ref=e25881]
+              - columnheader "Población" [ref=e25882]
+              - columnheader "Rural disperso" [ref=e25883]
+              - columnheader "Probabilidad" [ref=e25884]
+              - columnheader "Estado" [ref=e25885]
+          - rowgroup [ref=e25886]:
+            - row [active] [ref=e25887] [cursor=pointer]:
+              - cell "ASTREA 20032" [ref=e25888]:
+                - strong [ref=e25889]: ASTREA
+                - generic [ref=e25890]: "20032"
+              - cell "21.682" [ref=e25891]
+              - cell "47,5%" [ref=e25892]
+              - cell [ref=e25893]:
+                - strong [ref=e25894]: 90.9%
+              - cell "Prioridad alta" [ref=e25895]
+            - row [ref=e25896] [cursor=pointer]:
+              - cell "CHIMICHAGUA 20175" [ref=e25897]:
+                - strong [ref=e25898]: CHIMICHAGUA
+                - generic [ref=e25899]: "20175"
+              - cell "36.943" [ref=e25900]
+              - cell "60,4%" [ref=e25901]
+              - cell [ref=e25902]:
+                - strong [ref=e25903]: 75.0%
+              - cell "Prioridad alta" [ref=e25904]
+            - row [ref=e25905] [cursor=pointer]:
+              - cell "EL PASO 20250" [ref=e25906]:
+                - strong [ref=e25907]: EL PASO
+                - generic [ref=e25908]: "20250"
+              - cell "42.886" [ref=e25909]
+              - cell "82,3%" [ref=e25910]
+              - cell [ref=e25911]:
+                - strong [ref=e25912]: 58.6%
+              - cell "Prioridad alta" [ref=e25913]
+            - row [ref=e25914] [cursor=pointer]:
+              - cell "RÍO DE ORO 20614" [ref=e25915]:
+                - strong [ref=e25916]: RÍO DE ORO
+                - generic [ref=e25917]: "20614"
+              - cell "18.486" [ref=e25918]
+              - cell "53,8%" [ref=e25919]
+              - cell [ref=e25920]:
+                - strong [ref=e25921]: 51.7%
+              - cell "Prioridad alta" [ref=e25922]
+            - row [ref=e25923] [cursor=pointer]:
+              - cell "GAMARRA 20295" [ref=e25924]:
+                - strong [ref=e25925]: GAMARRA
+                - generic [ref=e25926]: "20295"
+              - cell "15.922" [ref=e25927]
+              - cell "34,9%" [ref=e25928]
+              - cell [ref=e25929]:
+                - strong [ref=e25930]: 51.7%
+              - cell "Prioridad alta" [ref=e25931]
+            - row [ref=e25932] [cursor=pointer]:
+              - cell "LA JAGUA DE IBIRICO 20400" [ref=e25933]:
+                - strong [ref=e25934]: LA JAGUA DE IBIRICO
+                - generic [ref=e25935]: "20400"
+              - cell "54.496" [ref=e25936]
+              - cell "23,6%" [ref=e25937]
+              - cell [ref=e25938]:
+                - strong [ref=e25939]: 46.1%
+              - cell "Regular" [ref=e25940]
+            - row [ref=e25941] [cursor=pointer]:
+              - cell "BECERRIL 20045" [ref=e25942]:
+                - strong [ref=e25943]: BECERRIL
+                - generic [ref=e25944]: "20045"
+              - cell "24.764" [ref=e25945]
+              - cell "25,7%" [ref=e25946]
+              - cell [ref=e25947]:
+                - strong [ref=e25948]: 45.8%
+              - cell "Regular" [ref=e25949]
+            - row [ref=e25950] [cursor=pointer]:
+              - cell "MANAURE BALCÓN DEL CESAR 20443" [ref=e25951]:
+                - strong [ref=e25952]: MANAURE BALCÓN DEL CESAR
+                - generic [ref=e25953]: "20443"
+              - cell "10.956" [ref=e25954]
+              - cell "17,1%" [ref=e25955]
+              - cell [ref=e25956]:
+                - strong [ref=e25957]: 44.4%
+              - cell "Regular" [ref=e25958]
+            - row [ref=e25959] [cursor=pointer]:
+              - cell "PUEBLO BELLO 20570" [ref=e25960]:
+                - strong [ref=e25961]: PUEBLO BELLO
+                - generic [ref=e25962]: "20570"
+              - cell "31.156" [ref=e25963]
+              - cell "68,6%" [ref=e25964]
+              - cell [ref=e25965]:
+                - strong [ref=e25966]: 36.9%
+              - cell "Regular" [ref=e25967]
+            - row [ref=e25968] [cursor=pointer]:
+              - cell "LA PAZ 20621" [ref=e25969]:
+                - strong [ref=e25970]: LA PAZ
+                - generic [ref=e25971]: "20621"
+              - cell "30.888" [ref=e25972]
+              - cell "29,7%" [ref=e25973]
+              - cell [ref=e25974]:
+                - strong [ref=e25975]: 33.1%
+              - cell "Regular" [ref=e25976]
+            - row [ref=e25977] [cursor=pointer]:
+              - cell "LA GLORIA 20383" [ref=e25978]:
+                - strong [ref=e25979]: LA GLORIA
+                - generic [ref=e25980]: "20383"
+              - cell "18.808" [ref=e25981]
+              - cell "65,4%" [ref=e25982]
+              - cell [ref=e25983]:
+                - strong [ref=e25984]: 24.1%
+              - cell "Regular" [ref=e25985]
+            - row [ref=e25986] [cursor=pointer]:
+              - cell "CURUMANÍ 20228" [ref=e25987]:
+                - strong [ref=e25988]: CURUMANÍ
+                - generic [ref=e25989]: "20228"
+              - cell "41.994" [ref=e25990]
+              - cell "29,8%" [ref=e25991]
+              - cell [ref=e25992]:
+                - strong [ref=e25993]: 20.7%
+              - cell "Regular" [ref=e25994]
+            - row [ref=e25995] [cursor=pointer]:
+              - cell "EL COPEY 20238" [ref=e25996]:
+                - strong [ref=e25997]: EL COPEY
+                - generic [ref=e25998]: "20238"
+              - cell "33.160" [ref=e25999]
+              - cell "25,4%" [ref=e26000]
+              - cell [ref=e26001]:
+                - strong [ref=e26002]: 20.7%
+              - cell "Regular" [ref=e26003]
+            - row [ref=e26004] [cursor=pointer]:
+              - cell "PELAYA 20550" [ref=e26005]:
+                - strong [ref=e26006]: PELAYA
+                - generic [ref=e26007]: "20550"
+              - cell "22.939" [ref=e26008]
+              - cell "31%" [ref=e26009]
+              - cell [ref=e26010]:
+                - strong [ref=e26011]: 20.4%
+              - cell "Regular" [ref=e26012]
+            - row [ref=e26013] [cursor=pointer]:
+              - cell "CHIRIGUANÁ 20178" [ref=e26014]:
+                - strong [ref=e26015]: CHIRIGUANÁ
+                - generic [ref=e26016]: "20178"
+              - cell "30.725" [ref=e26017]
+              - cell "40,9%" [ref=e26018]
+              - cell [ref=e26019]:
+                - strong [ref=e26020]: 20.4%
+              - cell "Regular" [ref=e26021]
+            - row [ref=e26022] [cursor=pointer]:
+              - cell "SAN ALBERTO 20710" [ref=e26023]:
+                - strong [ref=e26024]: SAN ALBERTO
+                - generic [ref=e26025]: "20710"
+              - cell "29.194" [ref=e26026]
+              - cell "20,5%" [ref=e26027]
+              - cell [ref=e26028]:
+                - strong [ref=e26029]: 18.4%
+              - cell "Regular" [ref=e26030]
+            - row [ref=e26031] [cursor=pointer]:
+              - cell "TAMALAMEQUE 20787" [ref=e26032]:
+                - strong [ref=e26033]: TAMALAMEQUE
+                - generic [ref=e26034]: "20787"
+              - cell "16.532" [ref=e26035]
+              - cell "60,4%" [ref=e26036]
+              - cell [ref=e26037]:
+                - strong [ref=e26038]: 16.4%
+              - cell "Regular" [ref=e26039]
+            - row [ref=e26040] [cursor=pointer]:
+              - cell "SAN MARTÍN 20770" [ref=e26041]:
+                - strong [ref=e26042]: SAN MARTÍN
+                - generic [ref=e26043]: "20770"
+              - cell "30.577" [ref=e26044]
+              - cell "46,1%" [ref=e26045]
+              - cell [ref=e26046]:
+                - strong [ref=e26047]: 13.8%
+              - cell "Regular" [ref=e26048]
+            - row [ref=e26049] [cursor=pointer]:
+              - cell "AGUACHICA 20011" [ref=e26050]:
+                - strong [ref=e26051]: AGUACHICA
+                - generic [ref=e26052]: "20011"
+              - cell "123.137" [ref=e26053]
+              - cell "13,1%" [ref=e26054]
+              - cell [ref=e26055]:
+                - strong [ref=e26056]: 10.5%
+              - cell "Regular" [ref=e26057]
+            - row [ref=e26058] [cursor=pointer]:
+              - cell "PAILITAS 20517" [ref=e26059]:
+                - strong [ref=e26060]: PAILITAS
+                - generic [ref=e26061]: "20517"
+              - cell "20.262" [ref=e26062]
+              - cell "25,6%" [ref=e26063]
+              - cell [ref=e26064]:
+                - strong [ref=e26065]: 10.0%
+              - cell "Regular" [ref=e26066]
+            - row [ref=e26067] [cursor=pointer]:
+              - cell "SAN DIEGO 20750" [ref=e26068]:
+                - strong [ref=e26069]: SAN DIEGO
+                - generic [ref=e26070]: "20750"
+              - cell "21.620" [ref=e26071]
+              - cell "45,7%" [ref=e26072]
+              - cell [ref=e26073]:
+                - strong [ref=e26074]: 9.1%
+              - cell "Regular" [ref=e26075]
+            - row [ref=e26076] [cursor=pointer]:
+              - cell "GONZÁLEZ 20310" [ref=e26077]:
+                - strong [ref=e26078]: GONZÁLEZ
+                - generic [ref=e26079]: "20310"
+              - cell "4.747" [ref=e26080]
+              - cell "69,6%" [ref=e26081]
+              - cell [ref=e26082]:
+                - strong [ref=e26083]: 7.6%
+              - cell "Regular" [ref=e26084]
+            - row [ref=e26085] [cursor=pointer]:
+              - cell "BOSCONIA 20060" [ref=e26086]:
+                - strong [ref=e26087]: BOSCONIA
+                - generic [ref=e26088]: "20060"
+              - cell "44.652" [ref=e26089]
+              - cell "6,3%" [ref=e26090]
+              - cell [ref=e26091]:
+                - strong [ref=e26092]: 5.2%
+              - cell "Regular" [ref=e26093]
+            - row [ref=e26094] [cursor=pointer]:
+              - cell "AGUSTÍN CODAZZI 20013" [ref=e26095]:
+                - strong [ref=e26096]: AGUSTÍN CODAZZI
+                - generic [ref=e26097]: "20013"
+              - cell "65.730" [ref=e26098]
+              - cell "21,7%" [ref=e26099]
+              - cell [ref=e26100]:
+                - strong [ref=e26101]: 5.1%
+              - cell "Regular" [ref=e26102]
+            - row [ref=e26103] [cursor=pointer]:
+              - cell "VALLEDUPAR 20001" [ref=e26104]:
+                - strong [ref=e26105]: VALLEDUPAR
+                - generic [ref=e26106]: "20001"
+              - cell "555.190" [ref=e26107]
+              - cell "12,2%" [ref=e26108]
+              - cell [ref=e26109]:
+                - strong [ref=e26110]: 0.9%
+              - cell "Regular" [ref=e26111]
+      - paragraph [ref=e26112]: Las probabilidades no están calibradas. Los puntos son coordenadas municipales y el contorno es una referencia geoestadística simplificada del DANE.
+      - generic [ref=e26113]:
+        - heading "Registros operativos declarados" [level=2] [ref=e26114]
+        - paragraph [ref=e26115]: Consulta separada para Cesar. No son predicciones ni candidatos para jornadas; la fuente y fecha corresponden al registro completo, no a cada indicador.
+        - generic [ref=e26116]:
+          - text: Año de consulta operativa
+          - spinbutton "Año de consulta operativa" [ref=e26117]: "2026"
+        - paragraph [ref=e26118]: No hay registros operativos para este departamento y año.

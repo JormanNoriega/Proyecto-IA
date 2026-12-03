@@ -1,0 +1,343 @@
+- generic [ref=f7e3]:
+  - complementary [ref=f7e4]:
+    - generic [ref=f7e9]:
+      - strong [ref=f7e10]: territoriosalud
+      - generic [ref=f7e11]: Inteligencia territorial
+    - generic [ref=f7e12]: ESPACIO DE TRABAJO
+    - navigation "Navegación principal" [ref=f7e13]:
+      - button "Vista territorial" [ref=f7e14] [cursor=pointer]
+      - button "Consultar modelo" [ref=f7e22] [cursor=pointer]
+      - button "Planificar brigadas" [ref=f7e25] [cursor=pointer]
+      - button "Bases operativas" [ref=f7e30] [cursor=pointer]
+      - generic [ref=f7e35]: ADMINISTRACIÓN
+      - button "Gestión de datos" [ref=f7e36] [cursor=pointer]
+      - button "Laboratorio IA" [ref=f7e41] [cursor=pointer]
+      - button "Usuarios" [ref=f7e44] [cursor=pointer]
+    - generic [ref=f7e50]:
+      - paragraph [ref=f7e55]:
+        - strong [ref=f7e56]: Apoyo a decisiones
+        - text: Los resultados requieren revisión humana.
+      - button "A agy Administrador IA" [ref=f7e57] [cursor=pointer]:
+        - generic [ref=f7e58]: A
+        - generic [ref=f7e59]:
+          - strong [ref=f7e60]: agy
+          - generic [ref=f7e61]: Administrador IA
+  - main [ref=f7e65]:
+    - generic [ref=f7e66]:
+      - generic [ref=f7e67]:
+        - text: Plataforma
+        - strong [ref=f7e70]: Bases operativas
+      - generic [ref=f7e71]: Sistema local
+    - generic [ref=f7e77]:
+      - generic [ref=f7e79]:
+        - heading "Bases operativas" [level=1] [ref=f7e80]
+        - paragraph [ref=f7e81]: Registra los puntos desde los que podrían salir las brigadas.
+      - generic [ref=f7e82]:
+        - generic [ref=f7e83]:
+          - generic [ref=f7e85]:
+            - heading "Registrar una base" [level=2] [ref=f7e86]
+            - paragraph [ref=f7e87]: Introduce una ubicación verificada; el municipio no necesita tener datos de IA.
+          - generic [ref=f7e88]:
+            - generic [ref=f7e89]:
+              - text: Nombre de la base
+              - textbox "Nombre de la base" [ref=f7e90]
+            - generic [ref=f7e91]:
+              - text: Departamento
+              - combobox "Departamento" [ref=f7e92]:
+                - option "AMAZONAS"
+                - option "ANTIOQUIA"
+                - option "ARAUCA"
+                - option "ARCHIPIÉLAGO DE SAN ANDRÉS, PROVIDENCIA Y SANTA CATALINA"
+                - option "ATLÁNTICO"
+                - option "BOGOTÁ, D.C."
+                - option "BOLÍVAR"
+                - option "BOYACÁ"
+                - option "CALDAS"
+                - option "CAQUETÁ"
+                - option "CASANARE"
+                - option "CAUCA"
+                - option "CESAR" [selected]
+                - option "CHOCÓ"
+                - option "CUNDINAMARCA"
+                - option "CÓRDOBA"
+                - option "GUAINÍA"
+                - option "GUAVIARE"
+                - option "HUILA"
+                - option "LA GUAJIRA"
+                - option "MAGDALENA"
+                - option "META"
+                - option "NARIÑO"
+                - option "NORTE DE SANTANDER"
+                - option "PUTUMAYO"
+                - option "QUINDÍO"
+                - option "RISARALDA"
+                - option "SANTANDER"
+                - option "SUCRE"
+                - option "TOLIMA"
+                - option "VALLE DEL CAUCA"
+                - option "VAUPÉS"
+                - option "VICHADA"
+            - generic [ref=f7e93]:
+              - text: Municipio
+              - combobox "Municipio" [ref=f7e94]:
+                - option "Selecciona un municipio" [selected]
+                - option "AGUACHICA · 20011"
+                - option "AGUSTÍN CODAZZI · 20013"
+                - option "ASTREA · 20032"
+                - option "BECERRIL · 20045"
+                - option "BOSCONIA · 20060"
+                - option "CHIMICHAGUA · 20175"
+                - option "CHIRIGUANÁ · 20178"
+                - option "CURUMANÍ · 20228"
+                - option "EL COPEY · 20238"
+                - option "EL PASO · 20250"
+                - option "GAMARRA · 20295"
+                - option "GONZÁLEZ · 20310"
+                - option "LA GLORIA · 20383"
+                - option "LA JAGUA DE IBIRICO · 20400"
+                - option "LA PAZ · 20621"
+                - option "MANAURE BALCÓN DEL CESAR · 20443"
+                - option "PAILITAS · 20517"
+                - option "PELAYA · 20550"
+                - option "PUEBLO BELLO · 20570"
+                - option "RÍO DE ORO · 20614"
+                - option "SAN ALBERTO · 20710"
+                - option "SAN DIEGO · 20750"
+                - option "SAN MARTÍN · 20770"
+                - option "TAMALAMEQUE · 20787"
+                - option "VALLEDUPAR · 20001"
+            - generic [ref=f7e95]:
+              - text: Latitud
+              - spinbutton "Latitud" [ref=f7e96]
+            - generic [ref=f7e97]:
+              - text: Longitud
+              - spinbutton "Longitud" [ref=f7e98]
+            - generic [ref=f7e99]:
+              - text: Fuente de coordenadas
+              - textbox "Fuente de coordenadas" [ref=f7e100]:
+                - /placeholder: Ej. verificación en terreno
+          - generic [ref=f7e101]:
+            - heading "Información de contacto (opcional)" [level=2] [ref=f7e102]
+            - paragraph [ref=f7e103]: Usa datos institucionales o autorizados; serán visibles para los usuarios de la aplicación.
+          - generic [ref=f7e104]:
+            - generic [ref=f7e105]:
+              - text: NIT de la institución
+              - textbox "NIT de la institución" [ref=f7e106]:
+                - /placeholder: Incluye dígito de verificación si aplica
+            - generic [ref=f7e107]:
+              - text: Dirección
+              - textbox "Dirección" [ref=f7e108]
+            - generic [ref=f7e109]:
+              - text: Teléfono de contacto
+              - textbox "Teléfono de contacto" [ref=f7e110]
+            - generic [ref=f7e111]:
+              - text: Responsable o contacto
+              - textbox "Responsable o contacto" [ref=f7e112]
+          - status [ref=f7e113]:
+            - strong [ref=f7e114]: Ubicación pendiente
+            - paragraph [ref=f7e115]: Selecciona municipio y coordenadas para comprobar la ubicación con el MGN 2025.
+          - generic [ref=f7e116]:
+            - checkbox "Confirmo que revisé la ubicación de esta base." [ref=f7e117]
+            - text: Confirmo que revisé la ubicación de esta base.
+          - button "Guardar base" [disabled] [ref=f7e119]
+        - generic [ref=f7e120]:
+          - generic [ref=f7e121]:
+            - heading "Hospitales de OpenStreetMap" [level=2] [ref=f7e122]
+            - paragraph [ref=f7e123]: Busca en el departamento seleccionado. Confirma el municipio y verifica la ubicación antes de guardar el establecimiento como base para una jornada.
+            - button "Buscar establecimientos" [ref=f7e146] [cursor=pointer]
+            - status [ref=f7e147]: 34 establecimientos encontrados. Consulta realizada el 30/11/2026, 4:19:39 p. m.. Revisa su ubicación y disponibilidad; OpenStreetMap no es un registro oficial.
+            - generic [ref=f7e148]:
+              - generic [ref=f7e149]:
+                - generic [ref=f7e150]:
+                  - strong [ref=f7e151]: Hospital Hernando Quintero Blanco
+                  - generic [ref=f7e152]: hospital · 9.66016, -73.74791 · OSM node/3100445661
+                - button "Usar como base" [ref=f7e153] [cursor=pointer]
+              - generic [ref=f7e154]:
+                - generic [ref=f7e155]:
+                  - strong [ref=f7e156]: Piscina Restaurante
+                  - generic [ref=f7e157]: hospital · 7.72306, -73.46463 · OSM node/4184085595
+                - button "Usar como base" [ref=f7e158] [cursor=pointer]
+              - generic [ref=f7e159]:
+                - generic [ref=f7e160]:
+                  - strong [ref=f7e161]: CLÍNICA MÉDICOS ALTA COMPLEJIDAD DEL CARIBE
+                  - generic [ref=f7e162]: clinic · 10.47199, -73.25576 · OSM node/5055012723
+                - button "Usar como base" [ref=f7e163] [cursor=pointer]
+              - generic [ref=f7e164]:
+                - generic [ref=f7e165]:
+                  - strong [ref=f7e166]: IDIME Instituto de Diagnóstico Medico
+                  - generic [ref=f7e167]: clinic · 10.47338, -73.25441 · OSM node/5459409321
+                - button "Usar como base" [ref=f7e168] [cursor=pointer]
+              - generic [ref=f7e169]:
+                - generic [ref=f7e170]:
+                  - strong [ref=f7e171]: Regional Jose padilla villafañe
+                  - generic [ref=f7e172]: hospital · 8.30894, -73.60463 · OSM node/6237062490
+                - button "Usar como base" [ref=f7e173] [cursor=pointer]
+              - generic [ref=f7e174]:
+                - generic [ref=f7e175]:
+                  - strong [ref=f7e176]: Rosario Pumarejo Lopez
+                  - generic [ref=f7e177]: hospital · 10.46933, -73.25452 · OSM node/6456494546
+                - button "Usar como base" [ref=f7e178] [cursor=pointer]
+              - generic [ref=f7e179]:
+                - generic [ref=f7e180]:
+                  - strong [ref=f7e181]: Hospital José Antonio Socarrás Sánchez
+                  - generic [ref=f7e182]: hospital · 10.39200, -73.02679 · OSM node/8558833464
+                - button "Usar como base" [ref=f7e183] [cursor=pointer]
+              - generic [ref=f7e184]:
+                - generic [ref=f7e185]:
+                  - strong [ref=f7e186]: Laboratorio Capella I.p.s. S.a.s.
+                  - generic [ref=f7e187]: clinic · 8.30793, -73.61603 · OSM node/8917236817
+                - button "Usar como base" [ref=f7e188] [cursor=pointer]
+              - generic [ref=f7e189]:
+                - generic [ref=f7e190]:
+                  - strong [ref=f7e191]: Hospital Lázaro Alfonzo Hernández Lara
+                  - generic [ref=f7e192]: hospital · 7.76040, -73.39567 · OSM node/10112802017
+                - button "Usar como base" [ref=f7e193] [cursor=pointer]
+              - generic [ref=f7e194]:
+                - generic [ref=f7e195]:
+                  - strong [ref=f7e196]: Establecimiento sin nombre
+                  - generic [ref=f7e197]: hospital · 10.49466, -73.26564 · OSM node/13182363344
+                - button "Usar como base" [ref=f7e198] [cursor=pointer]
+              - generic [ref=f7e199]:
+                - generic [ref=f7e200]:
+                  - strong [ref=f7e201]: Hospital Eduardo Arredondo Daza - La Nevada
+                  - generic [ref=f7e202]: hospital · 10.47658, -73.28304 · OSM node/13950981456
+                - button "Usar como base" [ref=f7e203] [cursor=pointer]
+              - generic [ref=f7e204]:
+                - generic [ref=f7e205]:
+                  - strong [ref=f7e206]: CENPRI.
+                  - generic [ref=f7e207]: hospital · 10.47674, -73.25496 · OSM node/14100045461
+                - button "Usar como base" [ref=f7e208] [cursor=pointer]
+              - generic [ref=f7e209]:
+                - generic [ref=f7e210]:
+                  - strong [ref=f7e211]: Hospital regional de Aguachica
+                  - generic [ref=f7e212]: hospital · 8.30863, -73.60457 · OSM way/78066824
+                - button "Usar como base" [ref=f7e213] [cursor=pointer]
+              - generic [ref=f7e214]:
+                - generic [ref=f7e215]:
+                  - strong [ref=f7e216]: Hospital Barahoja
+                  - generic [ref=f7e217]: hospital · 8.31110, -73.62726 · OSM way/114595274
+                - button "Usar como base" [ref=f7e218] [cursor=pointer]
+              - generic [ref=f7e219]:
+                - generic [ref=f7e220]:
+                  - strong [ref=f7e221]: IDRECC - Centro de Rehabilitación
+                  - generic [ref=f7e222]: hospital · 10.46766, -73.25467 · OSM way/344536518
+                - button "Usar como base" [ref=f7e223] [cursor=pointer]
+              - generic [ref=f7e224]:
+                - generic [ref=f7e225]:
+                  - strong [ref=f7e226]: Hospital Cristian Moreno Pallares
+                  - generic [ref=f7e227]: hospital · 9.20250, -73.54317 · OSM way/617905544
+                - button "Usar como base" [ref=f7e228] [cursor=pointer]
+              - generic [ref=f7e229]:
+                - generic [ref=f7e230]:
+                  - strong [ref=f7e231]: Clinica del Cesar
+                  - generic [ref=f7e232]: clinic · 10.47225, -73.25229 · OSM way/687405295
+                - button "Usar como base" [ref=f7e233] [cursor=pointer]
+              - generic [ref=f7e234]:
+                - generic [ref=f7e235]:
+                  - strong [ref=f7e236]: Clinica Valledupar
+                  - generic [ref=f7e237]: hospital · 10.47141, -73.25234 · OSM way/687405515
+                - button "Usar como base" [ref=f7e238] [cursor=pointer]
+              - generic [ref=f7e239]:
+                - generic [ref=f7e240]:
+                  - strong [ref=f7e241]: Eduardo Arredondo Daza
+                  - generic [ref=f7e242]: hospital · 10.44638, -73.24741 · OSM way/687415468
+                - button "Usar como base" [ref=f7e243] [cursor=pointer]
+              - generic [ref=f7e244]:
+                - generic [ref=f7e245]:
+                  - strong [ref=f7e246]: Hospital Eduardo Arredondo Daza
+                  - generic [ref=f7e247]: hospital · 10.45831, -73.23184 · OSM way/687434990
+                - button "Usar como base" [ref=f7e248] [cursor=pointer]
+              - generic [ref=f7e249]:
+                - generic [ref=f7e250]:
+                  - strong [ref=f7e251]: Establecimiento sin nombre
+                  - generic [ref=f7e252]: clinic · 10.36879, -73.06609 · OSM way/723597967
+                - button "Usar como base" [ref=f7e253] [cursor=pointer]
+              - generic [ref=f7e254]:
+                - generic [ref=f7e255]:
+                  - strong [ref=f7e256]: Establecimiento sin nombre
+                  - generic [ref=f7e257]: clinic · 10.36835, -73.06428 · OSM way/723597968
+                - button "Usar como base" [ref=f7e258] [cursor=pointer]
+              - generic [ref=f7e259]:
+                - generic [ref=f7e260]:
+                  - strong [ref=f7e261]: Hospital HCVP
+                  - generic [ref=f7e262]: hospital · 10.41578, -73.58494 · OSM way/901001037
+                - button "Usar como base" [ref=f7e263] [cursor=pointer]
+              - generic [ref=f7e264]:
+                - generic [ref=f7e265]:
+                  - strong [ref=f7e266]: Centro materno Infatil Rincón Hondo
+                  - generic [ref=f7e267]: hospital · 9.39508, -73.48690 · OSM way/969257293
+                - button "Usar como base" [ref=f7e268] [cursor=pointer]
+              - generic [ref=f7e269]:
+                - generic [ref=f7e270]:
+                  - strong [ref=f7e271]: E.S.E Hospital Regional San Andrés
+                  - generic [ref=f7e272]: hospital · 9.36214, -73.59954 · OSM way/1005649885
+                - button "Usar como base" [ref=f7e273] [cursor=pointer]
+              - generic [ref=f7e274]:
+                - generic [ref=f7e275]:
+                  - strong [ref=f7e276]: HSPITAL
+                  - generic [ref=f7e277]: hospital · 9.71162, -73.28353 · OSM way/1316470787
+                - button "Usar como base" [ref=f7e278] [cursor=pointer]
+              - generic [ref=f7e279]:
+                - generic [ref=f7e280]:
+                  - strong [ref=f7e281]: CLINICA MÉDICOS ALTA COMPLEJIDAD DEL CARIBE
+                  - generic [ref=f7e282]: hospital · 10.47199, -73.25520 · OSM way/1317791406
+                - button "Usar como base" [ref=f7e283] [cursor=pointer]
+              - generic [ref=f7e284]:
+                - generic [ref=f7e285]:
+                  - strong [ref=f7e286]: Hospital San Roque de El Copey
+                  - generic [ref=f7e287]: hospital · 10.15315, -73.96734 · OSM way/1354709835
+                - button "Usar como base" [ref=f7e288] [cursor=pointer]
+              - generic [ref=f7e289]:
+                - generic [ref=f7e290]:
+                  - strong [ref=f7e291]: Hospital San Roque de El Copey
+                  - generic [ref=f7e292]: hospital · 10.15314, -73.96720 · OSM way/1354709836
+                - button "Usar como base" [ref=f7e293] [cursor=pointer]
+              - generic [ref=f7e294]:
+                - generic [ref=f7e295]:
+                  - strong [ref=f7e296]: Establecimiento sin nombre
+                  - generic [ref=f7e297]: hospital · 10.48326, -73.25431 · OSM way/1424649779
+                - button "Usar como base" [ref=f7e298] [cursor=pointer]
+              - generic [ref=f7e299]:
+                - generic [ref=f7e300]:
+                  - strong [ref=f7e301]: HOSPITAL ALVARO RAMIREZ
+                  - generic [ref=f7e302]: hospital · 10.49465, -73.26568 · OSM way/1434232172
+                - button "Usar como base" [ref=f7e303] [cursor=pointer]
+              - generic [ref=f7e304]:
+                - generic [ref=f7e305]:
+                  - strong [ref=f7e306]: Centro asistencial de Atánquez
+                  - generic [ref=f7e307]: hospital · 10.69717, -73.35187 · OSM way/1449408306
+                - button "Usar como base" [ref=f7e308] [cursor=pointer]
+              - generic [ref=f7e309]:
+                - generic [ref=f7e310]:
+                  - strong [ref=f7e311]: Diseño de Hospital NIvel 2
+                  - generic [ref=f7e312]: hospital · 10.44975, -73.26616 · OSM way/1482270735
+                - button "Usar como base" [ref=f7e313] [cursor=pointer]
+              - generic [ref=f7e314]:
+                - generic [ref=f7e315]:
+                  - strong [ref=f7e316]: Clinica Sinais Vitais
+                  - generic [ref=f7e317]: clinic · 9.97453, -73.88374 · OSM way/1550933334
+                - button "Usar como base" [ref=f7e318] [cursor=pointer]
+          - generic [ref=f7e125]:
+            - heading "Ubicación de la base" [level=2] [ref=f7e126]
+            - paragraph [ref=f7e127]: Acércate y haz clic en el mapa para completar las coordenadas. También puedes escribirlas a la izquierda.
+            - region "Mapa para seleccionar la ubicación de la base. También puedes escribir las coordenadas en el formulario." [ref=f7e128]:
+              - generic:
+                - generic:
+                  - img:
+                    - generic [ref=f7e129] [cursor=pointer]
+              - generic:
+                - generic [ref=f7e130]:
+                  - button "Zoom in" [ref=f7e131] [cursor=pointer]: +
+                  - button "Zoom out" [ref=f7e132] [cursor=pointer]: −
+                - generic [ref=f7e133]:
+                  - link "Leaflet" [ref=f7e134] [cursor=pointer]:
+                    - /url: https://leafletjs.com
+                  - text: "| ©"
+                  - link "OpenStreetMap" [ref=f7e139] [cursor=pointer]:
+                    - /url: https://www.openstreetmap.org/copyright
+                  - text: contributors
+            - paragraph [ref=f7e140]: "Verde: departamento. Naranja: municipio seleccionado. Los contornos son simplificados; la comprobación usa la geometría original del MGN, que no certifica límites jurídicos."
+          - generic [ref=f7e141]:
+            - heading "Bases del municipio seleccionado" [level=2] [ref=f7e142]
+            - paragraph [ref=f7e143]: Registrar una base no confirma brigadas disponibles.
+            - paragraph [ref=f7e144]: Selecciona un municipio para consultar sus bases.

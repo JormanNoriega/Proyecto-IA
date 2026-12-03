@@ -51,3 +51,9 @@
 .territorial-indicators dt small{display:block;color:#789083;margin-top:3px;font-size:10px}
 .territorial-indicators dd{margin:5px 0 0;color:#193d3a;font-size:13px;font-weight:700;overflow-wrap:anywhere}
 @media(max-width:720px){.territorial-indicators{min-width:230px}.territorial-indicators dl{grid-template-columns:1fr}}
+.territory-facility-marker{display:grid;place-items:center;width:26px;height:26px;padding:0;border:2px solid #fff;border-radius:50%;background:#b66b2e;color:#fff;font-size:16px;font-weight:800;line-height:1;box-shadow:0 2px 6px #162d2955;cursor:pointer}
+.territory-facility-marker:focus-visible{outline:3px solid #152f2a;outline-offset:2px}
+.facility-status{padding:0 20px 12px;color:#526d61;font-size:11px;line-height:1.5}
+.territory-marker-legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
+.territory-marker-legend>span{display:inline-flex;align-items:center;gap:7px}
+.territory-marker-legend .territory-base-marker,.territory-marker-legend .territory-facility-marker{flex:none;cursor:default}

@@ -1,4 +1,5 @@
 import {useEffect, useState} from "react";
+import {OperationalFilters, OperationalPagination, useOperationalRecords} from "./OperationalRecords";
 
 type Row = {fila:number; cod_mpio:string; municipio:string; a_o:number|null; errores:string[]; advertencias:string[]; elegibilidad:string};
 type Preview = {token:string; rows:Row[]};
@@ -11,7 +12,8 @@ type Props = {request:(path:string, options?:RequestInit)=>Promise<any>; json:(b
 
 export default function DataManagement({request,json}:Props) {
   const [schema,setSchema]=useState<Schema|null>(null);
-  const [records,setRecords]=useState<RecordItem[]>([]);
+  const recordsPage=useOperationalRecords(request);
+  const records=recordsPage.items;
   const [file,setFile]=useState<File|null>(null);
   const [form,setForm]=useState<Record<string,string>>({cod_mpio:"",a_o:"2026",fuente:"",fecha_referencia:""});
   const [preview,setPreview]=useState<Preview|null>(null);
@@ -22,7 +24,7 @@ export default function DataManagement({request,json}:Props) {
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
   const [busy,setBusy]=useState(false);
-  async function loadRecords(){setRecords(await request("/data/records"))}
+  async function loadRecords(){recordsPage.refresh()}
   async function deleteBatch(record:RecordItem){
     if(!window.confirm(`¿Eliminar todos los registros del lote de ${record.source}? Se quitarán de las vistas operativas; las versiones y planes guardados no cambian.`))return;
     setBusy(true);setError("");setNotice("");
@@ -90,7 +92,7 @@ export default function DataManagement({request,json}:Props) {
       </section>
     </div>
     {preview&&<section className="panel data-preview"><h2>{previewCorrection?"Vista previa de corrección":"Vista previa"}</h2><p>{valid} filas válidas · {preview.rows.length-valid} con errores. Solo se guardarán las válidas al confirmar.</p><div className="table-wrap"><table><thead><tr><th>Fila</th><th>Municipio · año</th><th>Estado y observaciones</th></tr></thead><tbody>{preview.rows.map(r=><tr key={r.fila}><td>{r.fila}</td><td><strong>{r.municipio||r.cod_mpio||"Sin municipio"}</strong><small>{r.cod_mpio} · {r.a_o??"sin año"}</small></td><td><strong>{r.errores.length?"Con errores":r.elegibilidad==="incompleto"?"Incompleto":"Requiere revisión de IA"}</strong>{[...r.errores,...r.advertencias].map((s,i)=><small key={i}>{s}</small>)}</td></tr>)}</tbody></table></div><div className="data-actions"><button type="button" className="primary" disabled={!valid||busy} onClick={confirm}>{previewCorrection?"Confirmar corrección":`Confirmar ${valid} registros válidos`}</button><button type="button" onClick={()=>setPreview(null)}>Cancelar</button></div></section>}
-    <section className="panel data-preview"><h2>Registros operativos guardados</h2><p>Últimos 500 registros. El histórico y los registros de la importación anterior no se modifican.</p>{records.length?<div className="table-wrap"><table><thead><tr><th>Municipio · año</th><th>Fuente y referencia</th><th>Creado por</th><th>Predictores</th><th>Acciones</th></tr></thead><tbody>{records.map(r=><tr key={`${r.code}-${r.year}`}><td><strong>{r.data.nom_mpio}</strong><small>{r.code} · {r.year}</small></td><td>{r.source}<small>{r.reference_date}</small></td><td>{r.created_by}<small>{r.created.slice(0,10)}</small></td><td>{schema?.features.filter(f=>r.data[f]!=null).length??0} / {schema?.features.length??27}</td><td><div className="record-actions">
+    <section className="panel data-preview"><h2>Registros operativos guardados</h2><p>Consulta los registros por municipio, año y departamento. El histórico no se modifica.</p><OperationalFilters records={recordsPage}/>{recordsPage.error&&<p role="alert">{recordsPage.error}</p>}<OperationalPagination records={recordsPage}/>{records.length?<div className="table-wrap"><table><thead><tr><th>Municipio · año</th><th>Fuente y referencia</th><th>Creado por</th><th>Predictores</th><th>Acciones</th></tr></thead><tbody>{records.map(r=><tr key={`${r.code}-${r.year}`}><td><strong>{r.data.nom_mpio}</strong><small>{r.code} · {r.year}</small></td><td>{r.source}<small>{r.reference_date}</small></td><td>{r.created_by}<small>{r.created.slice(0,10)}</small></td><td>{schema?.features.filter(f=>r.data[f]!=null).length??0} / {schema?.features.length??27}</td><td><div className="record-actions">
       <button className="primary" type="button" onClick={()=>editRecord(r)}>Corregir</button>
       <button className="primary" type="button" onClick={()=>showHistory(r)}>Historial</button>
       <button className="primary" type="button" disabled={busy||!schema||schema.features.some(f=>r.data[f]==null)} onClick={()=>explore(r)}>Probar IA</button>

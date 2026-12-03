@@ -1,0 +1,113 @@
+- generic [ref=e33]:
+  - complementary [ref=e34]:
+    - generic [ref=e39]:
+      - strong [ref=e40]: territoriosalud
+      - generic [ref=e41]: Inteligencia territorial
+    - generic [ref=e42]: ESPACIO DE TRABAJO
+    - navigation "Navegación principal" [ref=e43]:
+      - button "Vista territorial" [ref=e44] [cursor=pointer]
+      - button "Consultar modelo" [ref=e52] [cursor=pointer]
+      - button "Planificar brigadas" [ref=e55] [cursor=pointer]
+      - button "Bases operativas" [ref=e60] [cursor=pointer]
+      - generic [ref=e65]: ADMINISTRACIÓN
+      - button "Gestión de datos" [ref=e66] [cursor=pointer]
+      - button "Laboratorio IA" [ref=e71] [cursor=pointer]
+      - button "Usuarios" [ref=e74] [cursor=pointer]
+    - generic [ref=e80]:
+      - paragraph [ref=e85]:
+        - strong [ref=e86]: Apoyo a decisiones
+        - text: Los resultados requieren revisión humana.
+      - button "A agy Administrador IA" [ref=e87] [cursor=pointer]:
+        - generic [ref=e88]: A
+        - generic [ref=e89]:
+          - strong [ref=e90]: agy
+          - generic [ref=e91]: Administrador IA
+  - main [ref=e95]:
+    - generic [ref=e96]:
+      - generic [ref=e97]:
+        - text: Plataforma
+        - strong [ref=e100]: Planificar brigadas
+      - generic [ref=e101]: Sistema local
+    - generic [ref=e107]:
+      - generic [ref=e26211]:
+        - generic [ref=e26212]: PLANIFICACIÓN OPERATIVA
+        - heading "Planificar una jornada" [level=1] [ref=e26214]
+        - paragraph [ref=e26215]: Prepara recursos, consulta prioridades y revisa la propuesta antes de guardarla.
+      - generic "Progreso de la jornada" [ref=e26216]:
+        - generic [ref=e26217]: 1 · Jornada y recursos
+        - generic [ref=e26218]: 2 · Prioridades y distancias
+        - generic [ref=e26219]: 3 · Revisar y guardar
+      - generic [ref=e26264]:
+        - generic [ref=e26265]:
+          - 'heading "Plan guardado #2" [level=2] [ref=e26266]'
+          - paragraph [ref=e26267]: Datos históricos. Probabilidades no calibradas y fórmula sin validación. Distancia en línea recta, no carretera.
+          - paragraph [ref=e26268]: Jornada 2026-11-28 · datos 2021 · Haversine de ida · modelo HistGradientBoosting · fase 2
+          - heading "Asignaciones" [level=3] [ref=e26270]
+          - paragraph [ref=e26271]: Sugerencia del optimizador; revísala antes de guardar.
+          - table [ref=e26273]:
+            - rowgroup [ref=e26274]:
+              - row [ref=e26275]:
+                - columnheader "Brigada · base → municipio" [ref=e26276]
+                - columnheader "Prioridad" [ref=e26277]
+                - columnheader "Distancia" [ref=e26278]
+            - rowgroup [ref=e26279]:
+              - row [ref=e26280] [cursor=pointer]:
+                - cell [ref=e26281]:
+                  - 'button "Brigada 1: mostrar ruta de HOSPITALITO a ASTREA" [pressed] [ref=e26282]':
+                    - strong [ref=e26283]: "Brigada 1: HOSPITALITO → ASTREA"
+                    - generic [ref=e26284]: "20032"
+                - cell "90.9%" [ref=e26285]
+                - cell "130.4 km" [ref=e26286]
+          - heading "Brigadas sin asignar" [level=3] [ref=e26288]
+          - generic [ref=e26290]:
+            - generic [ref=e26291]: HOSPITALITO
+            - strong [ref=e26292]: 0 de 1
+          - generic [ref=e26293]:
+            - group [ref=e26294]:
+              - generic "Sin asignación en esta jornada (24)" [ref=e26295] [cursor=pointer]
+            - group [ref=e26296]:
+              - generic "Cómo se calculó" [ref=e26297] [cursor=pointer]
+          - button "Nueva jornada" [ref=e26299] [cursor=pointer]
+        - generic [ref=e26300]:
+          - heading "Mapa de asignaciones" [level=2] [ref=e26301]
+          - generic [ref=e26302]:
+            - strong [ref=e26303]: HOSPITALITO → ASTREA
+            - status [ref=e26304]: Consultando ruta vial estimada…
+          - region "Mapa de bases, municipios asignados y ruta vial cuando está disponible." [ref=e26305]:
+            - generic:
+              - generic:
+                - img:
+                  - generic [ref=e26306] [cursor=pointer]
+              - button [ref=e26307] [cursor=pointer]:
+                - button "Mostrar ruta de HOSPITALITO a ASTREA" [ref=e26308]
+            - generic:
+              - generic [ref=e26309]:
+                - button "Zoom in" [ref=e26310] [cursor=pointer]: +
+                - button "Zoom out" [ref=e26311] [cursor=pointer]: −
+              - generic [ref=e26312]:
+                - link "Leaflet" [ref=e26313] [cursor=pointer]:
+                  - /url: https://leafletjs.com
+                - text: "| ©"
+                - link "OpenStreetMap" [ref=e26318] [cursor=pointer]:
+                  - /url: https://www.openstreetmap.org/copyright
+                - text: contributors
+          - generic "Referencias del mapa" [ref=e26319]:
+            - generic [ref=e26320]:
+              - generic [ref=e26321]: Base operativa
+              - generic [ref=e26323]: Municipio asignado
+              - generic [ref=e26325]: Ruta vial estimada
+            - paragraph [ref=e26327]: La visualización consulta OSRM con las coordenadas de ambos puntos. No confirma la transitabilidad ni el lugar exacto de atención.
+      - generic [ref=e26250]:
+        - heading "Planes guardados" [level=2] [ref=e26251]
+        - paragraph [ref=e26252]: Consulta las instantáneas guardadas previamente.
+        - generic [ref=e26253]:
+          - generic [ref=e26254]:
+            - generic [ref=e26255]:
+              - strong [ref=e26256]: "Plan #2 · 2026-11-28"
+              - generic [ref=e26257]: Datos 2021 · Haversine · 1 asignaciones
+            - button "Ver plan" [active] [ref=e26258] [cursor=pointer]
+          - generic [ref=e26259]:
+            - generic [ref=e26260]:
+              - strong [ref=e26261]: "Plan #1 · 2026-11-28"
+              - generic [ref=e26262]: Datos 2021 · Haversine · 1 asignaciones
+            - button "Ver plan" [ref=e26263] [cursor=pointer]

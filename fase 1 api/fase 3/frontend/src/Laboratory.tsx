@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Activity, Check, Database, FlaskConical, Play, RefreshCw } from "lucide-react";
+import {OperationalFilters, OperationalPagination, useOperationalRecords, type OperationalItem} from "./OperationalRecords";
 
 type Version = {id:number; created:string; records:number; checksum:string; operational_count:number};
-type Operational = {id:number; code:string; year:number; source:string; data_sha256:string; data:Record<string,string|number|null>};
-type TrainingChoice = {label:string; label_source:string};
+type TrainingChoice = {record_id:number; data_sha256:string; name:string; year:number; code:string};
 type Score = {accuracy:number; precision:number; recall:number; f1:number; roc_auc:number|null; pr_auc:number|null; rows:number; matrix:number[][]};
 type Experiment = {id:number; dataset_id:number; status:string; created:string; info:{selected?:string; warning?:string; error?:string; split?:Record<string,{records:number;municipalities:number}>; validation?:Record<string,Score>; test?:Score|null}};
 type Props = {request:(path:string, options?:RequestInit)=>Promise<any>; json:(body:unknown)=>RequestInit; onPublished:()=>void};
@@ -21,7 +21,8 @@ export default function Laboratory({request,json,onPublished}:Props) {
   const [error,setError]=useState("");
   const [message,setMessage]=useState("");
   const [busy,setBusy]=useState(false);
-  const [records,setRecords]=useState<Operational[]>([]);
+  const recordsPage=useOperationalRecords(request);
+  const records=recordsPage.items;
   const [features,setFeatures]=useState<string[]>([]);
   const [choices,setChoices]=useState<Record<number,TrainingChoice>>({});
   const load=useCallback(async()=>{
@@ -32,32 +33,41 @@ export default function Laboratory({request,json,onPublished}:Props) {
     } catch(e) {setError((e as Error).message)}
   },[request]);
   useEffect(()=>{load();const timer=window.setInterval(load,3000);return()=>window.clearInterval(timer)},[load]);
-  async function loadRecords() {
-    try {const [r,s]=await Promise.all([request("/data/records"),request("/data/schema")]);setRecords(r);setFeatures(s.features);setChoices({});setError("")}
-    catch(e){setError((e as Error).message)}
-  }
-  useEffect(()=>{loadRecords()},[]);
+  useEffect(()=>{request("/data/schema").then(s=>setFeatures(s.features)).catch((e:Error)=>setError(e.message))},[request]);
   async function act(action:()=>Promise<any>, success:string) {
     setBusy(true);setError("");setMessage("");
     try {await action();await load();setMessage(success)} catch(e) {setError((e as Error).message)} finally {setBusy(false)}
   }
   const running=experiments.some(e=>e.status==="pendiente"||e.status==="ejecutando");
-  const completeRecords=records.filter(r=>features.length===27&&features.every(f=>r.data[f]!=null)&&r.data.consultas!=null);
+  const eligibleRecords=records.filter(r=>r.eligibility.eligible);
+  const selectedCount=Object.keys(choices).length;
+  function selectVisible() {
+    const additions=eligibleRecords.filter(r=>!choices[r.id]);
+    if(selectedCount+additions.length>2000){setError("La versión admite como máximo 2.000 registros operativos seleccionados.");return}
+    setChoices(current=>{const next={...current};additions.forEach(r=>{next[r.id]={record_id:r.id,data_sha256:r.data_sha256,name:String(r.data.nom_mpio??r.code),year:r.year,code:r.code}});return next});
+  }
+  function toggleRecord(r:OperationalItem,checked:boolean) {
+    if(checked&&!choices[r.id]&&selectedCount>=2000){setError("La versión admite como máximo 2.000 registros operativos seleccionados.");return}
+    setChoices(current=>{const next={...current};if(checked)next[r.id]={record_id:r.id,data_sha256:r.data_sha256,name:String(r.data.nom_mpio??r.code),year:r.year,code:r.code};else delete next[r.id];return next});
+  }
   return <>
     <div className="heading-row"><div><div className="overline"><span/> LABORATORIO DE INTELIGENCIA ARTIFICIAL</div><h1>Del dato a la decisión.</h1><p>Crea una versión, entrena y evalúa antes de publicar un modelo.</p></div><button className="secondary" onClick={load}><RefreshCw size={15}/> Actualizar</button></div>
     {error&&<div className="alert" role="alert">{error}</div>}{message&&<div className="success" role="status"><Check size={16}/>{message}</div>}
     <div className="info-box"><Activity size={18}/><p><strong>Importante:</strong> las etiquetas históricas se construyeron antes de separar municipios. Las métricas pueden contener contaminación; no representan una prueba ciega rigurosa. Los datos sin etiqueta o características suficientes no se usan para entrenar.</p></div>
     <div className="two-cols lab-actions">
-      <section className="panel"><div className="panel-title"><Database/><div><h2>1. Congelar dataset</h2><p>Incluye el histórico, los registros adicionales anteriores y los operativos seleccionados abajo. Crear la versión no cambia el modelo activo.</p></div></div><button className="secondary full" disabled={busy} onClick={()=>act(async()=>{const created=await request("/dataset-versions",json({operational_inputs:records.filter(r=>choices[r.id]).map(r=>({record_id:r.id,data_sha256:r.data_sha256}))}));setVersion(String(created.id))},"Versión creada y seleccionada para entrenar.")}>Crear versión del dataset · {Object.keys(choices).length} operativos</button><div className="version-list">{versions.map(v=><div key={v.id}><span><strong>Versión #{v.id}</strong><small>{v.records.toLocaleString("es-CO")} registros · {v.operational_count} operativos seleccionados · {new Date(v.created).toLocaleString("es-CO")}</small></span><code>{v.checksum.slice(0,10)}</code></div>)}{!versions.length&&<p className="footnote">Aún no existen versiones guardadas.</p>}</div></section>
+      <section className="panel"><div className="panel-title"><Database/><div><h2>1. Congelar dataset</h2><p>Incluye el histórico, los registros adicionales anteriores y los operativos seleccionados abajo. Crear la versión no cambia el modelo activo.</p></div></div><button className="secondary full" disabled={busy} onClick={()=>act(async()=>{const created=await request("/dataset-versions",json({operational_inputs:Object.values(choices).map(({record_id,data_sha256})=>({record_id,data_sha256}))}));setVersion(String(created.id))},"Versión creada y seleccionada para entrenar.")}>Crear versión del dataset · {selectedCount} operativos</button><div className="version-list">{versions.map(v=><div key={v.id}><span><strong>Versión #{v.id}</strong><small>{v.records.toLocaleString("es-CO")} registros · {v.operational_count} operativos seleccionados · {new Date(v.created).toLocaleString("es-CO")}</small></span><code>{v.checksum.slice(0,10)}</code></div>)}{!versions.length&&<p className="footnote">Aún no existen versiones guardadas.</p>}</div></section>
       <section className="panel"><div className="panel-title"><FlaskConical/><div><h2>2. Entrenar candidatos</h2><p>Separación 70/15/15 por municipio y comparación en validación.</p></div></div><label className="lab-label">Versión del dataset<select value={version} onChange={e=>setVersion(e.target.value)}><option value="">Selecciona una versión</option>{versions.map(v=><option key={v.id} value={v.id}>Versión #{v.id} · {v.records} registros</option>)}</select></label><button className="primary full" disabled={!version||running||busy} onClick={()=>act(()=>request("/experiments",json({dataset_id:Number(version)})),"Entrenamiento iniciado. La página se actualiza automáticamente.")}><Play size={16}/>{running?"Entrenamiento en curso…":"Entrenar modelo"}</button><p className="footnote">Se comparan un clasificador HistGradientBoosting y una referencia básica; los faltantes se imputan usando solo entrenamiento.</p></section>
     </div>
     <section className="panel data-preview"><div className="panel-title"><div><h2>Seleccionar registros operativos para entrenar</h2><p>Opcional. Selecciona registros completos con consultas; la prioridad se calcula automáticamente al crear la versión.</p></div></div>
-      <p className="footnote">El entrenamiento actual excluye municipios identificados como hub. Si la clasificación histórica indica hub o no es inequívoca, la versión no se creará. Se muestran los últimos 500 registros; actualizar la lista borra la selección actual.</p>
-      <button className="primary" type="button" onClick={loadRecords}>Actualizar registros</button>
-      <button className="secondary" type="button" disabled={!completeRecords.length} onClick={()=>setChoices(current=>{const next={...current};completeRecords.forEach(r=>{if(!next[r.id])next[r.id]={label:"",label_source:""}});return next})}>Seleccionar todos los completos ({completeRecords.length})</button>
-      <button className="secondary" type="button" disabled={!Object.keys(choices).length} onClick={()=>setChoices({})}>Deseleccionar todos</button>
-      <p className="footnote">La selección masiva incluye únicamente los registros mostrados con los 27 predictores. Debes indicar la etiqueta y su origen para cada uno; la clasificación como hub se comprueba al crear la versión.</p>
-      {records.length?<div className="table-wrap"><table><thead><tr><th>Incluir</th><th>Municipio y fuente</th><th>Predictores</th><th>Consultas</th></tr></thead><tbody>{records.map(r=>{const complete=features.length===27&&features.every(f=>r.data[f]!=null)&&r.data.consultas!=null;const choice=choices[r.id];return <tr key={r.id}><td><input type="checkbox" aria-label={`Incluir ${r.data.nom_mpio} ${r.year}`} checked={!!choice} disabled={!complete} onChange={e=>{setChoices(current=>{const next={...current};if(e.target.checked)next[r.id]={label:"",label_source:""};else delete next[r.id];return next})}}/></td><td><strong>{r.data.nom_mpio}</strong><small>{r.code} · {r.year} · {r.source}</small></td><td>{features.filter(f=>r.data[f]!=null).length} / 27</td><td>{r.data.consultas??"Pendiente"}</td></tr>})}</tbody></table></div>:<p className="empty">No hay registros operativos para seleccionar.</p>}
+      <p className="footnote">La etiqueta se calcula automáticamente con la cohorte anual. La elegibilidad puede cambiar; al crear la versión se comprueban nuevamente los registros y sus huellas.</p>
+      <OperationalFilters records={recordsPage}/><OperationalPagination records={recordsPage}/>
+      {recordsPage.error&&<p role="alert">{recordsPage.error}</p>}
+      <div className="data-actions"><button className="primary" type="button" onClick={recordsPage.refresh}>Actualizar registros</button>
+      <button className="secondary" type="button" disabled={recordsPage.loading||!eligibleRecords.length} onClick={selectVisible}>Seleccionar elegibles de esta página ({eligibleRecords.length})</button>
+      <button className="secondary" type="button" disabled={!selectedCount} onClick={()=>setChoices({})}>Deseleccionar todos</button></div>
+      <p className="footnote" role="status">{selectedCount} registros seleccionados en total, incluso fuera de esta página o filtro. Máximo 2.000.</p>
+      {selectedCount>0&&<details><summary>Ver registros seleccionados ({selectedCount})</summary><div className="version-list">{Object.values(choices).map(choice=><div key={choice.record_id}><span>{choice.name}<small>{choice.code} · {choice.year}</small></span><button type="button" className="secondary" aria-label={`Quitar ${choice.name} ${choice.year}`} onClick={()=>setChoices(current=>{const next={...current};delete next[choice.record_id];return next})}>Quitar</button></div>)}</div></details>}
+      {records.length?<div className="table-wrap"><table><thead><tr><th>Incluir</th><th>Municipio y fuente</th><th>Predictores</th><th>Consultas</th><th>Elegibilidad</th></tr></thead><tbody>{records.map(r=>{const choice=choices[r.id];const changed=choice&&choice.data_sha256!==r.data_sha256;return <tr key={r.id}><td><input type="checkbox" aria-label={`Incluir ${r.data.nom_mpio} ${r.year}`} checked={!!choice} disabled={!choice&&!r.eligibility.eligible} onChange={e=>toggleRecord(r,e.target.checked)}/></td><td><strong>{r.data.nom_mpio}</strong><small>{r.code} · {r.year} · {r.source}</small></td><td>{features.length?features.length-r.eligibility.missing_predictors.length:"—"} / {features.length||27}</td><td>{r.data.consultas??"Pendiente"}</td><td><strong>{r.eligibility.eligible?"Elegible":"No elegible"}</strong>{changed&&<small>El registro cambió; deselecciónalo y vuelve a seleccionarlo.</small>}{r.eligibility.reasons.map((reason,i)=><small key={i}>{reason}</small>)}</td></tr>})}</tbody></table></div>:!recordsPage.loading&&<p className="empty">No hay registros para los filtros seleccionados.</p>}
     </section>
     <div className="lab-heading"><h2>Experimentos</h2><p>El conjunto de prueba se evalúa después de seleccionar el candidato en validación.</p></div>
     {!experiments.length&&<div className="panel"><p className="subtle">Crea una versión del dataset para comenzar tu primer experimento.</p></div>}

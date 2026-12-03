@@ -17,7 +17,8 @@ import "./styles.css";
 
 type User = {username:string; role:string};
 type Municipality = {cod_mpio:string; nom_mpio:string; cod_dpto:string; a_o:number; latitud:number|null; longitud:number|null; poblacion:number|null; pct_rural_disperso:number|null; nbi_rural:number|null; n_resguardos:number|null; es_hub:number|null; probability:number; fuente?:string; fecha_referencia?:string};
-type MapBase = {id:number;name:string;municipality:string;department:string;latitude:number;longitude:number;geo_status:string;geo_review?:{message:string}};
+type MapBase = {id:number;name:string;municipality:string;department:string;latitude:number;longitude:number;coordinate_source:string;geo_status:string;geo_review?:{message:string}};
+type HealthFacility = {osm_type:string;osm_id:number;name:string;kind:string;latitude:number;longitude:number};
 type Plan = {id:number; selected:(Municipality & {distance_km:number})[]; distance_provider:string};
 type OperationalRecord = {id:number; code:string; year:number; source:string; reference_date:string; created_by:string; data:Record<string,string|number|null>};
 const API = "/api/v1";
@@ -41,7 +42,7 @@ const departmentNames:Record<string,string> = {
 };
 const departmentName = (code:string) => departmentNames[code] ?? `Código ${code}`;
 
-function MapView({items, allItems, selected, onSelect, plan, department, bases, showPoints}: {items:Municipality[];allItems:Municipality[];selected:Municipality|null;onSelect:(m:Municipality)=>void;plan:Plan|null;department:string;bases:MapBase[];showPoints:boolean}) {
+function MapView({items, allItems, selected, onSelect, plan, department, bases, showPoints, facilities}: {items:Municipality[];allItems:Municipality[];selected:Municipality|null;onSelect:(m:Municipality)=>void;plan:Plan|null;department:string;bases:MapBase[];showPoints:boolean;facilities:HealthFacility[]}) {
   const container = useRef<HTMLDivElement>(null); const map = useRef<L.Map|null>(null);
   const [mapStatus,setMapStatus] = useState<"ready"|"unavailable">("ready");
   const [outlineError,setOutlineError]=useState("");
@@ -108,6 +109,23 @@ function MapView({items, allItems, selected, onSelect, plan, department, bases, 
     });
     return ()=>baseMarkers.forEach(marker=>marker.remove());
   },[bases]);
+  useEffect(()=>{
+    const m=map.current;if(!m)return;
+    const registered=new Set(bases.map(b=>b.coordinate_source?.trim()).filter(Boolean));
+    const markers=facilities.filter(f=>!registered.has(`OpenStreetMap ${f.osm_type}/${f.osm_id}`) &&
+      Number.isFinite(f.latitude)&&Number.isFinite(f.longitude)&&Math.abs(f.latitude)<=90&&Math.abs(f.longitude)<=180).map(f=>{
+        const el=document.createElement("button");
+        el.type="button";el.className="territory-facility-marker";
+        el.textContent="✚";
+        el.setAttribute("aria-label",`${f.name}, establecimiento de OpenStreetMap no registrado como base`);
+        const popup=document.createElement("div");
+        const title=document.createElement("strong");title.textContent=f.name;
+        const description=document.createElement("p");description.textContent=`${f.kind||"Establecimiento de salud"} · OpenStreetMap. No registrado como base ni verificado.`;
+        popup.append(title,description);
+        return L.marker([f.latitude,f.longitude],{icon:L.divIcon({className:"",html:el,iconSize:[26,26]})}).bindPopup(popup).addTo(m);
+      });
+    return ()=>markers.forEach(marker=>marker.remove());
+  },[bases,facilities]);
   useEffect(() => {
     const m=map.current;if (!m) return;
     const markers:L.Marker[]=[];
@@ -178,6 +196,11 @@ function App(){
   const [search,setSearch]=useState(""); const [priorityFilter,setPriorityFilter]=useState("all"); const [hubFilter,setHubFilter]=useState("all"); const [showPoints,setShowPoints]=useState(false);
   const [mapBases,setMapBases]=useState<MapBase[]>([]); const [mapBasesError,setMapBasesError]=useState("");
   const [department,setDepartment]=useState("20"); const [year,setYear]=useState(2021);
+  const [showFacilities,setShowFacilities]=useState(true);
+  const [facilities,setFacilities]=useState<HealthFacility[]>([]);
+  const [facilityStatus,setFacilityStatus]=useState("");
+  const [facilityRefresh,setFacilityRefresh]=useState(0);
+  const forceFacilityRefresh=useRef(false);
   const [catalog,setCatalog]=useState<{departments:string[];years:number[]}>({departments:["20"],years:[2021]});
   const [operationalCatalog,setOperationalCatalog]=useState<{departments:string[];years:number[]}>({departments:[],years:[]});
   const [dataSource,setDataSource]=useState<"historico"|"operativo">("historico");
@@ -194,6 +217,21 @@ function App(){
     request("/bases").then(data=>{if(active)setMapBases(data)}).catch(()=>{if(active){setMapBases([]);setMapBasesError("No se pudieron cargar las bases registradas.")}});
     return ()=>{active=false};
   },[user,page]);
+  useEffect(()=>{
+    if(!user||page!=="mapa"||!showFacilities){setFacilities([]);setFacilityStatus("");return}
+    let active=true;
+    const controller=new AbortController();
+    const force=forceFacilityRefresh.current;forceFacilityRefresh.current=false;
+    setFacilities([]);setFacilityStatus("Consultando establecimientos de OpenStreetMap…");
+    request(`/geography/departments/${encodeURIComponent(department)}/health-facilities${force?"?refresh=true":""}`,{signal:controller.signal})
+      .then(data=>{
+        if(!active)return;
+        setFacilities(data.items);
+        const date=data.fetched_at?new Date(data.fetched_at).toLocaleString("es-CO"):"fecha desconocida";
+        setFacilityStatus(`${data.items.length} establecimientos de OpenStreetMap · ${data.stale?"No se pudo actualizar; copia que puede estar desactualizada":data.cached?"Copia local":"Consulta actualizada"}: ${date} ·${data.possibly_truncated?" La lista puede estar incompleta por el límite de resultados.":""} Información no verificada y posiblemente incompleta.`);
+      }).catch((e:Error)=>{if(active)setFacilityStatus(`No se pudieron cargar los establecimientos: ${e.message}`)});
+    return ()=>{active=false;controller.abort()};
+  },[user,page,department,showFacilities,facilityRefresh]);
   useEffect(()=>{
     if(!user)return; setLoading(true);setError("");setPlan(null);
     setSelected(null);
@@ -240,8 +278,9 @@ function App(){
           <section className="workspace">
             <div className="section-top"><div><h2>Explorador territorial</h2><p>Pasa el cursor por un municipio para identificarlo y haz clic para fijar su selección. También puedes usar la lista.</p></div><div className="filters"><label><span>Datos</span><select value={dataSource} onChange={e=>{const source=e.target.value as "historico"|"operativo";setDataSource(source);const c=source==="operativo"?operationalCatalog:catalog;if(c.years.length)setYear(c.years[0]);if(c.departments.length&&!c.departments.includes(department))setDepartment(c.departments[0])}}><option value="historico">Históricos del modelo</option><option value="operativo">Operativos declarados</option></select></label><label><span>Departamento</span><select value={department} onChange={e=>setDepartment(e.target.value)}>{(dataSource==="operativo"?operationalCatalog:catalog).departments.map(d=><option key={d} value={d}>{departmentName(d)}</option>)}</select></label><label><span>Año</span><select value={year} onChange={e=>setYear(+e.target.value)}>{(dataSource==="operativo"?operationalCatalog:catalog).years.map(y=><option key={y}>{y}</option>)}</select></label></div></div>
             {dataSource==="operativo"&&<p className="footnote">Datos declarados completos · estimaciones exploratorias no validadas temporalmente. Los registros incompletos no reciben puntuación. No se mezclan con el histórico.</p>}
-            <div className="map-options"><label><input type="checkbox" checked={showPoints} onChange={e=>setShowPoints(e.target.checked)}/> Mostrar puntos municipales</label><span>Las bases permanecen visibles en el mapa.</span></div>
-            <div className="explorer"><div className="map-wrap"><MapView items={filteredItems} allItems={items} selected={selected} onSelect={setSelected} plan={plan} department={department} bases={mapBases} showPoints={showPoints}/><div className="map-label"><span className="live-dot"/> VISTA GEOGRÁFICA <small>✚ bases{showPoints?" · puntos municipales filtrados":""}</small></div>{showPoints&&<div className="legend"><span>Prioridad estimada</span><i className="dot low"/><small>Menor</small><i className="dot mid"/><i className="dot high"/><small>Mayor</small></div>}</div>
+            <div className="map-options"><label><input type="checkbox" checked={showPoints} onChange={e=>setShowPoints(e.target.checked)}/> Mostrar puntos municipales</label><label><input type="checkbox" checked={showFacilities} onChange={e=>setShowFacilities(e.target.checked)}/> Mostrar establecimientos de salud</label>{showFacilities&&<button type="button" className="secondary" onClick={()=>{forceFacilityRefresh.current=true;setFacilityRefresh(n=>n+1)}}>Actualizar establecimientos</button>}<span className="territory-marker-legend"><span><i className="territory-base-marker" aria-hidden="true"/>Base registrada</span><span><i className="territory-facility-marker" aria-hidden="true">✚</i>Establecimiento de OpenStreetMap sin registrar</span></span></div>
+            {showFacilities&&facilityStatus&&<p className="facility-status" role="status">{facilityStatus}</p>}
+            <div className="explorer"><div className="map-wrap"><MapView items={filteredItems} allItems={items} selected={selected} onSelect={setSelected} plan={plan} department={department} bases={mapBases} showPoints={showPoints} facilities={showFacilities?facilities:[]}/><div className="map-label"><span className="live-dot"/> VISTA GEOGRÁFICA <small>✚ bases{showPoints?" · puntos municipales filtrados":""}</small></div>{showPoints&&<div className="legend"><span>Prioridad estimada</span><i className="dot low"/><small>Menor</small><i className="dot mid"/><i className="dot high"/><small>Mayor</small></div>}</div>
               <div className="detail"><div className="detail-head"><span>DETALLE MUNICIPAL</span><MapPinned size={17}/></div>{selected?<><h3>{selected.nom_mpio}</h3><p className="subtle">Código {selected.cod_mpio} · {selected.a_o}</p><div className="score"><span>Probabilidad estimada de prioridad alta</span><div><strong>{pct(selected.probability)}</strong><span className="tag">{selected.es_hub===1?"HUB":selected.probability>=.5?"ALTA":"REGULAR"}</span></div><div className="bar"><span style={{width:`${selected.probability*100}%`}}/></div><small>Salida del modelo, no diagnóstico clínico.</small></div><dl><div><dt>Población</dt><dd>{num(selected.poblacion)}</dd></div><div><dt>Rural disperso</dt><dd>{selected.pct_rural_disperso==null?"—":`${num(selected.pct_rural_disperso)}%`}</dd></div><div><dt>NBI rural</dt><dd>{selected.nbi_rural==null?"—":`${num(selected.nbi_rural)}%`}</dd></div><div><dt>Resguardos</dt><dd>{num(selected.n_resguardos)}</dd></div></dl>{selected.es_hub===1&&<p className="note">Municipio identificado como hub en los datos históricos; puede participar en la jornada multibase.</p>}</>:<p className="subtle">Selecciona un municipio de la lista para consultar su información.</p>}</div>
             </div>
             {dataSource==="operativo"&&selected&&<p className="footnote">Registro seleccionado: {selected.nom_mpio} · Fuente declarada: {selected.fuente} · Referencia: {selected.fecha_referencia}. La clasificación de hub no se determina con este registro.</p>}

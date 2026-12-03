@@ -388,7 +388,7 @@ def department_outline(code: str, user=Depends(current_user)):
 
 
 @app.get("/api/v1/geography/departments/{code}/health-facilities")
-def department_health_facilities(code: str, user=Depends(current_user)):
+def department_health_facilities(code: str, refresh: bool = False, user=Depends(current_user)):
     """Search OSM without sending operational or patient data to the provider."""
     if len(code) != 2 or not code.isascii() or not code.isdigit():
         raise HTTPException(422, "Código de departamento inválido.")
@@ -397,6 +397,21 @@ def department_health_facilities(code: str, user=Depends(current_user)):
     geom = geography.geometry("department", code)
     if geom is None:
         raise HTTPException(404, "Departamento no encontrado.")
+    with db() as con:
+        cached = con.execute("SELECT fetched_at,payload FROM health_facility_cache WHERE department=?", (code,)).fetchone()
+    cached_result = None
+    cached_at = None
+    if cached:
+        try:
+            candidate = json.loads(cached["payload"])
+            timestamp = datetime.fromisoformat(cached["fetched_at"])
+            if isinstance(candidate, dict) and isinstance(candidate.get("items"), list) and timestamp.tzinfo is not None:
+                cached_result, cached_at = candidate, timestamp
+        except (ValueError, TypeError):
+            pass
+    now = datetime.now(timezone.utc)
+    if cached_result is not None and not refresh and timedelta(0) <= now - cached_at < timedelta(hours=24):
+        return {**cached_result, "cached": True, "stale": False, "fetched_at": cached["fetched_at"]}
     west, south, east, north = geom.bounds
     query = (f'[out:json][timeout:20];'
              f'(nwr["amenity"~"^(hospital|clinic)$"]({south},{west},{north},{east});'
@@ -422,16 +437,9 @@ def department_health_facilities(code: str, user=Depends(current_user)):
         except (httpx.HTTPError, ValueError, KeyError, TypeError):
             continue
     if elements is None:
-        with db() as con:
-            cached = con.execute("SELECT fetched_at,payload FROM health_facility_cache WHERE department=?", (code,)).fetchone()
-        if cached:
-            try:
-                result = json.loads(cached["payload"])
-                if isinstance(result, dict) and isinstance(result.get("items"), list):
-                    return {**result, "cached": True, "fetched_at": cached["fetched_at"],
-                            "warning": "No se pudo actualizar. Se muestra la última consulta guardada, que puede estar desactualizada."}
-            except (ValueError, TypeError):
-                pass
+        if cached_result is not None:
+            return {**cached_result, "cached": True, "stale": True, "fetched_at": cached["fetched_at"],
+                    "warning": "No se pudo actualizar. Se muestra la última consulta guardada, que puede estar desactualizada."}
         raise HTTPException(503, "La búsqueda falló tras tres intentos y no hay datos guardados. Revisa tu conexión o registra una base manualmente.")
     from shapely.geometry import Point
     facilities, seen = [], set()
@@ -466,7 +474,7 @@ def department_health_facilities(code: str, user=Depends(current_user)):
         con.execute("INSERT INTO health_facility_cache(department,fetched_at,payload) VALUES(?,?,?) "
                     "ON CONFLICT(department) DO UPDATE SET fetched_at=excluded.fetched_at,payload=excluded.payload",
                     (code, fetched_at, json.dumps(result, ensure_ascii=False)))
-    return {**result, "cached": False, "fetched_at": fetched_at}
+    return {**result, "cached": False, "stale": False, "fetched_at": fetched_at}
 
 
 @app.get("/api/v1/geography/departments/{code}/locate-municipality")

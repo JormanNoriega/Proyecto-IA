@@ -294,6 +294,92 @@ def register_data_routes(app, db, admin, features, source_data, predict_active, 
                   "batch": r["batch"], "data": json.loads(r["data"]),
                   "data_sha256": hashlib.sha256(r["data"].encode("utf-8")).hexdigest()} for r in rows]
 
+    @app.get("/api/v1/data/records-page")
+    def records_page(page: int = 1, page_size: int = 50, search: str = "",
+                     year: int | None = None, department: str = "",
+                     eligibility: str = "all", user=Depends(admin)):
+        if page < 1 or not 1 <= page_size <= 100 or len(search) > 100:
+            raise HTTPException(422, "Paginación o búsqueda inválida.")
+        if year is not None and not 1900 <= year <= 2100:
+            raise HTTPException(422, "Año inválido.")
+        if department and (len(department) != 2 or not department.isascii() or not department.isdigit()):
+            raise HTTPException(422, "Departamento inválido.")
+        if eligibility not in ("all", "eligible", "ineligible"):
+            raise HTTPException(422, "Filtro de elegibilidad inválido.")
+        clauses, params = [], []
+        if search.strip():
+            clauses.append("(instr(lower(r.code),lower(?))>0 OR instr(lower(coalesce(t.name,'')),lower(?))>0)")
+            params.extend([search.strip(), search.strip()])
+        if year is not None:
+            clauses.append("r.year=?")
+            params.append(year)
+        if department:
+            clauses.append("substr(r.code,1,2)=?")
+            params.append(department)
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        with db() as con:
+            all_rows = con.execute("SELECT id,code,year,data FROM operational_records ORDER BY id").fetchall()
+            additional_keys = {(row["code"], row["year"]) for row in con.execute("SELECT code,year FROM records")}
+            base_query = " FROM operational_records r LEFT JOIN territories t ON t.code=r.code" + where
+            total = con.execute("SELECT COUNT(*)" + base_query, params).fetchone()[0]
+            paging = "" if eligibility != "all" else " LIMIT ? OFFSET ?"
+            query_params = params if eligibility != "all" else [*params, page_size, (page - 1) * page_size]
+            matched = con.execute(
+                "SELECT r.*" + base_query + " ORDER BY r.id DESC" + paging, query_params).fetchall()
+
+        # The same annual cohort and historical hub rule used by create_version.
+        from .main import annual_labels
+        labels, cohort_errors = {}, {}
+        needed_years = {row["year"] for row in matched}
+        for candidate_year in needed_years:
+            try:
+                result, _ = annual_labels(all_rows, {candidate_year})
+                labels.update(result)
+            except HTTPException as exc:
+                cohort_errors[candidate_year] = str(exc.detail)
+        historical = source_data()
+        historical_keys = set(zip(historical["cod_mpio"].astype(str), historical["a_o"].astype(int)))
+        historical["es_hub"] = pd.to_numeric(historical["es_hub"], errors="coerce")
+        hub_status = {}
+        for code, group in historical.groupby("cod_mpio"):
+            known = group["es_hub"].dropna()
+            hub_status[str(code)] = not known.empty and bool((known == 0).all())
+
+        def describe(row):
+            data = json.loads(row["data"])
+            missing = [f for f in features if not isinstance(data.get(f), (int, float))
+                       or isinstance(data.get(f), bool) or not math.isfinite(data[f])]
+            reasons = []
+            if missing:
+                reasons.append(f"Faltan o son inválidos {len(missing)} predictores: " + ", ".join(missing))
+            consultas = data.get("consultas")
+            if (not isinstance(consultas, (int, float)) or isinstance(consultas, bool)
+                    or not math.isfinite(consultas) or consultas < 0 or consultas != int(consultas)):
+                reasons.append("Faltan consultas válidas para calcular la etiqueta.")
+            if row["year"] in cohort_errors:
+                reasons.append(cohort_errors[row["year"]])
+            if not hub_status.get(row["code"], False):
+                reasons.append("Municipio hub o clasificación histórica no inequívoca.")
+            if (row["code"], row["year"]) in historical_keys or (row["code"], row["year"]) in additional_keys:
+                reasons.append("El municipio y año duplican un registro histórico o adicional.")
+            if row["year"] not in cohort_errors and row["id"] in labels and labels[row["id"]] is None:
+                reasons.append("Municipio hub según la cohorte anual.")
+            elif row["year"] not in cohort_errors and row["id"] not in labels:
+                reasons.append("Faltan consultas, población o banda válidas para calcular la etiqueta.")
+            return {"id": row["id"], "code": row["code"], "year": row["year"],
+                    "source": row["source"], "reference_date": row["reference_date"],
+                    "created": row["created"], "created_by": row["created_by"], "batch": row["batch"],
+                    "data": data, "data_sha256": hashlib.sha256(row["data"].encode("utf-8")).hexdigest(),
+                    "eligibility": {"eligible": not reasons, "reasons": reasons, "missing_predictors": missing}}
+
+        described = [describe(row) for row in matched]
+        if eligibility != "all":
+            described = [row for row in described if row["eligibility"]["eligible"] == (eligibility == "eligible")]
+            total = len(described)
+            start = (page - 1) * page_size
+            described = described[start:start + page_size]
+        return {"items": described, "total": total, "page": page, "page_size": page_size}
+
     @app.delete("/api/v1/data/batches/{batch}")
     def delete_batch(batch: str, user=Depends(admin)):
         with db() as con:

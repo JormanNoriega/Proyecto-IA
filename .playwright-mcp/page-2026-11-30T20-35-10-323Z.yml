@@ -1,0 +1,26 @@
+- generic [ref=e3]:
+  - generic [ref=e4]:
+    - generic [ref=e9]:
+      - strong [ref=e10]: territoriosalud
+      - generic [ref=e11]: Inteligencia territorial
+    - generic [ref=e12]:
+      - generic [ref=e13]: UNA MEJOR MIRADA AL TERRITORIO
+      - heading "Más cerca de donde importa." [level=1] [ref=e15]
+      - paragraph [ref=e16]: Datos, inteligencia y planificación para apoyar la llegada de brigadas de salud a los territorios.
+    - paragraph [ref=e17]: UNA HERRAMIENTA DE APOYO A DECISIONES · COLOMBIA
+  - generic [ref=e18]:
+    - generic [ref=e19]:
+      - generic [ref=e20]: BIENVENIDO
+      - heading "Ingresa a tu espacio." [level=2] [ref=e22]
+      - paragraph [ref=e23]: Accede con la cuenta asignada por el administrador.
+      - generic [ref=e24]:
+        - text: Usuario
+        - textbox "Usuario" [ref=e25]:
+          - /placeholder: Tu nombre de usuario
+      - generic [ref=e26]:
+        - text: Contraseña
+        - textbox "Contraseña" [ref=e27]:
+          - /placeholder: Tu contraseña
+      - button "Ingresar a la plataforma" [ref=e28] [cursor=pointer]
+      - generic [ref=e31]: ¿Aún no tienes cuenta? Contacta al administrador del sistema.
+    - generic [ref=e32]: Territorio Salud · Proyecto de IA

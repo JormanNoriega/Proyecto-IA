@@ -1,0 +1,130 @@
+- generic [ref=f2e3]:
+  - complementary [ref=f2e4]:
+    - generic [ref=f2e9]:
+      - strong [ref=f2e10]: territoriosalud
+      - generic [ref=f2e11]: Inteligencia territorial
+    - generic [ref=f2e12]: ESPACIO DE TRABAJO
+    - navigation "Navegación principal" [ref=f2e13]:
+      - button "Vista territorial" [ref=f2e14] [cursor=pointer]
+      - button "Consultar modelo" [ref=f2e22] [cursor=pointer]
+      - button "Planificar brigadas" [ref=f2e25] [cursor=pointer]
+      - button "Bases operativas" [ref=f2e30] [cursor=pointer]
+      - generic [ref=f2e35]: ADMINISTRACIÓN
+      - button "Gestión de datos" [ref=f2e36] [cursor=pointer]
+      - button "Laboratorio IA" [ref=f2e41] [cursor=pointer]
+      - button "Usuarios" [ref=f2e44] [cursor=pointer]
+    - generic [ref=f2e50]:
+      - paragraph [ref=f2e55]:
+        - strong [ref=f2e56]: Apoyo a decisiones
+        - text: Los resultados requieren revisión humana.
+      - button "A agy Administrador IA" [ref=f2e57] [cursor=pointer]:
+        - generic [ref=f2e58]: A
+        - generic [ref=f2e59]:
+          - strong [ref=f2e60]: agy
+          - generic [ref=f2e61]: Administrador IA
+  - main [ref=f2e65]:
+    - generic [ref=f2e66]:
+      - generic [ref=f2e67]:
+        - text: Plataforma
+        - strong [ref=f2e70]: Vista territorial
+      - generic [ref=f2e71]: Sistema local
+    - generic [ref=f2e77]:
+      - generic [ref=f2e78]:
+        - generic [ref=f2e79]:
+          - generic [ref=f2e80]: PANORAMA TERRITORIAL
+          - heading "Decisiones que llegan más lejos." [level=1] [ref=f2e82]
+          - paragraph [ref=f2e83]: Explora la prioridad estimada y encuentra dónde orientar tus brigadas.
+        - button "Planificar brigadas" [ref=f2e84] [cursor=pointer]
+      - generic [ref=f2e86]:
+        - generic [ref=f2e87]:
+          - generic [ref=f2e88]: Municipios analizados
+          - strong [ref=f2e89]: "0"
+          - generic [ref=f2e90]: En el filtro seleccionado
+        - generic [ref=f2e91]:
+          - generic [ref=f2e92]: Prioridad alta estimada
+          - strong [ref=f2e93]: "0"
+          - generic [ref=f2e94]: Umbral de referencia ≥ 50%
+        - generic [ref=f2e95]:
+          - generic [ref=f2e96]: Probabilidad promedio
+          - strong [ref=f2e97]: —
+          - generic [ref=f2e98]: Salida del modelo activo
+        - generic [ref=f2e99]:
+          - generic [ref=f2e100]: FUENTE DE ANÁLISIS
+          - strong [ref=f2e101]: Modelo fase 2
+          - generic [ref=f2e102]: Datos de referencia · 2021
+      - generic [ref=f2e103]:
+        - generic [ref=f2e104]:
+          - generic [ref=f2e105]:
+            - heading "Explorador territorial" [level=2] [ref=f2e106]
+            - paragraph [ref=f2e107]: Pasa el cursor por un municipio para identificarlo y haz clic para fijar su selección. También puedes usar la lista.
+          - generic [ref=f2e108]:
+            - generic [ref=f2e109]:
+              - generic [ref=f2e110]: Datos
+              - combobox "Datos" [ref=f2e111]:
+                - option "Históricos del modelo" [selected]
+                - option "Operativos declarados"
+            - generic [ref=f2e112]:
+              - generic [ref=f2e113]: Departamento
+              - combobox "Departamento" [ref=f2e114]:
+                - option "Cesar" [selected]
+            - generic [ref=f2e115]:
+              - generic [ref=f2e116]: Año
+              - combobox "Año" [ref=f2e117]:
+                - option "2021" [selected]
+        - generic [ref=f2e118]:
+          - generic [ref=f2e119]:
+            - checkbox "Mostrar puntos municipales" [ref=f2e120]
+            - text: Mostrar puntos municipales
+          - generic [ref=f2e121]: Las bases permanecen visibles en el mapa.
+        - generic [ref=f2e122]:
+          - generic [ref=f2e123]:
+            - generic "Mapa de municipios. La tabla presenta los mismos resultados." [ref=f2e124]
+            - generic [ref=f2e125]:
+              - text: VISTA GEOGRÁFICA
+              - generic [ref=f2e127]: ✚ bases
+          - generic [ref=f2e128]:
+            - generic [ref=f2e129]: DETALLE MUNICIPAL
+            - paragraph [ref=f2e135]: Selecciona un municipio de la lista para consultar su información.
+        - group [ref=f2e136]:
+          - generic "Bases registradas en todos los departamentos (0)" [ref=f2e137] [cursor=pointer]
+        - generic [ref=f2e138]:
+          - generic [ref=f2e139]:
+            - heading "Municipios del territorio" [level=3] [ref=f2e140]
+            - paragraph [ref=f2e141]: Selecciona un municipio · ordenados por probabilidad estimada
+          - generic [ref=f2e142]: 0 de 0 resultados
+        - generic [ref=f2e143]:
+          - generic [ref=f2e144]:
+            - text: Buscar municipio o código
+            - searchbox "Buscar municipio o código" [ref=f2e145]
+          - generic [ref=f2e146]:
+            - text: Prioridad estimada
+            - combobox "Prioridad estimada" [ref=f2e147]:
+              - option "Todas" [selected]
+              - option "Desde 50%"
+              - option "Menor de 50%"
+          - generic [ref=f2e148]:
+            - text: Hub histórico
+            - combobox "Hub histórico" [ref=f2e149]:
+              - option "Todos" [selected]
+              - option "Identificados como hub"
+              - option "No identificados como hub"
+          - button "Limpiar filtros" [ref=f2e150] [cursor=pointer]
+        - generic [ref=f2e151]:
+          - table [ref=f2e152]:
+            - rowgroup [ref=f2e153]:
+              - row [ref=f2e154]:
+                - columnheader "Municipio" [ref=f2e155]
+                - columnheader "Población" [ref=f2e156]
+                - columnheader "Rural disperso" [ref=f2e157]
+                - columnheader "Probabilidad" [ref=f2e158]
+                - columnheader "Estado" [ref=f2e159]
+            - rowgroup
+          - paragraph [ref=f2e160]: No se encontraron datos para este departamento y año.
+      - paragraph [ref=f2e161]: Las probabilidades no están calibradas. Los puntos son coordenadas municipales y el contorno es una referencia geoestadística simplificada del DANE.
+      - generic [ref=f2e162]:
+        - heading "Registros operativos declarados" [level=2] [ref=f2e163]
+        - paragraph [ref=f2e164]: Consulta separada para Cesar. No son predicciones ni candidatos para jornadas; la fuente y fecha corresponden al registro completo, no a cada indicador.
+        - generic [ref=f2e165]:
+          - text: Año de consulta operativa
+          - spinbutton "Año de consulta operativa" [ref=f2e166]: "2026"
+        - paragraph [ref=f2e167]: No hay registros operativos para este departamento y año.

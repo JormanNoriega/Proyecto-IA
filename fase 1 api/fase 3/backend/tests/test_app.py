@@ -20,6 +20,33 @@ def login(client, username):
     assert response.status_code == 200
 
 
+def test_records_page_paginates_filters_and_explains_ineligibility(client):
+    import json
+    from app import main
+    login(client, "admin")
+    with main.db() as con:
+        codes = [r["code"] for r in con.execute("SELECT code FROM territories ORDER BY code LIMIT 520")]
+        for code in codes:
+            data = json.dumps({"cod_mpio": code, "a_o": 2026, "nom_mpio": "Prueba", "consultas": None})
+            con.execute("INSERT INTO operational_records(code,year,data,source,reference_date,created,created_by,batch) VALUES(?,?,?,?,?,?,?,?)",
+                        (code, 2026, data, "Prueba", "2026-01-01", "2026-01-01", "admin", "test"))
+    first = client.get("/api/v1/data/records-page?page=1&page_size=50").json()
+    last = client.get("/api/v1/data/records-page?page=11&page_size=50").json()
+    assert first["total"] == 520 and len(first["items"]) == 50
+    assert len(last["items"]) == 20
+    assert {r["id"] for r in first["items"]}.isdisjoint(r["id"] for r in last["items"])
+    reasons = first["items"][0]["eligibility"]["reasons"]
+    assert any("predictores" in reason for reason in reasons)
+    assert any("consultas" in reason for reason in reasons)
+    assert any("30 registros" in reason for reason in reasons)
+    assert client.get(f"/api/v1/data/records-page?search={codes[0]}").json()["total"] == 1
+    assert client.get("/api/v1/data/records-page?eligibility=eligible").json()["total"] == 0
+    assert client.get("/api/v1/data/records-page?page_size=101").status_code == 422
+    client.post("/api/v1/auth/logout")
+    login(client, "operador")
+    assert client.get("/api/v1/data/records-page").status_code == 403
+
+
 def test_osm_facilities_filter_and_failure(client, monkeypatch):
     from shapely.geometry import box
     from app import main
@@ -49,17 +76,25 @@ def test_osm_facilities_filter_and_failure(client, monkeypatch):
             raise main.httpx.ConnectError("offline")
         return Response()
     monkeypatch.setattr(main.httpx, "post", fallback)
-    assert client.get("/api/v1/geography/departments/20/health-facilities").status_code == 200
+    cached_fresh = client.get("/api/v1/geography/departments/20/health-facilities")
+    assert cached_fresh.status_code == 200 and cached_fresh.json()["cached"] is True
+    assert not calls
+    assert client.get("/api/v1/geography/departments/20/health-facilities?refresh=true").status_code == 200
     assert len(calls) == 2
 
     def fail(*args, **kwargs):
         raise main.httpx.ConnectError("offline")
     monkeypatch.setattr(main.httpx, "post", fail)
-    cached = client.get("/api/v1/geography/departments/20/health-facilities")
+    cached = client.get("/api/v1/geography/departments/20/health-facilities?refresh=true")
     assert cached.status_code == 200
     assert cached.json()["cached"] is True
+    assert cached.json()["stale"] is True
     assert cached.json()["fetched_at"]
     assert cached.json()["items"][0]["name"] == "Hospital"
+    with main.db() as con:
+        con.execute("UPDATE health_facility_cache SET fetched_at='2020-01-01T00:00:00+00:00'")
+    stale = client.get("/api/v1/geography/departments/20/health-facilities")
+    assert stale.status_code == 200 and stale.json()["stale"] is True
     with main.db() as con:
         con.execute("DELETE FROM health_facility_cache")
     assert client.get("/api/v1/geography/departments/20/health-facilities").status_code == 503
